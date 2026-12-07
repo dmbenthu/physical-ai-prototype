@@ -402,6 +402,7 @@ async function bot(content,opt){
   leaveHome();collapseDetails();
   const m=h('<div class="m"><div class="ico">◈</div><div class="bd"><div class="typing"><i></i><i></i><i></i></div></div></div>');
   msgsIn.appendChild(m);scrollDown();await sleep(opt.delay??420);
+  if(typeof content==='function')content=await content();
   if(run!==S.run)return null;
   const bd=$('.bd',m);bd.innerHTML='';
   (Array.isArray(content)?content:[content]).forEach(c=>{
@@ -418,13 +419,46 @@ function setChips(list){
     box.appendChild(b);
   });
 }
+// Free-form questions go to a small proxy (holds the Grok key). Scripted flow stays local.
+const CHAT_URL='https://physical-ai-proxy.dmbenthu.workers.dev/chat';
+const ADVANCE=/^(下一步|繼續|接著|然後|好|好的|好啊|好吧|可以|行|ok|okay|嗯|嗯嗯|對|是|是的|確定|確認|開始|go|next|yes|y|沒問題|同意|先用這些|簽核並上線|簽核|上線|重新開始)[\s,，.。!！~～]*$/i;
+const APPROVEISH=/核准|批准|同意|通報|送出|送\s*1999|approve|submit|放行|簽/i;
+const norm=t=>t.replace(/[\s,，.。!！?？、~～（）()]/g,'').toLowerCase();
+function isScripted(v){
+  if(ADVANCE.test(v))return true;
+  const n=norm(v);if(!n)return true;
+  return S.chips.some(c=>{const l=norm(c.label);
+    return n===l||(n.length>=4&&l.includes(n))||(l.length>=4&&n.includes(l)&&n.length<=l.length+4)});
+}
+const CANNED='這個問題我先記下來了。示範版現在只能依流程操作，請點上面的建議按鈕繼續。';
+async function askLLM(v){
+  S.chat=S.chat||[];S.chat.push({role:'user',content:v});
+  const keep=S.chips.slice();
+  return bot(async()=>{
+    let text=null,good=false;
+    try{
+      if(location.protocol==='file:')throw 0;
+      const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),28000);
+      const r=await fetch(CHAT_URL,{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({messages:S.chat.slice(-8)}),signal:ctl.signal});
+      clearTimeout(t);
+      const d=await r.json().catch(()=>({}));
+      if(d&&typeof d.reply==='string'&&d.reply.trim()&&(r.ok||r.status===429)){text=d.reply.trim();good=r.ok}
+    }catch(e){}
+    if(good)S.chat.push({role:'assistant',content:text});else S.chat.pop();
+    if(!text)text=CANNED;
+    return '<div>'+text.split(/\n+/).filter(Boolean).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>';
+  },{delay:200}).then(()=>setChips(keep));
+}
 $('#form').onsubmit=e=>{
   e.preventDefault();const v=$('#inp').value.trim();if(!v||S.busy)return;$('#inp').value='';userSay(v);
-  if(S.approvalOpen&&!S.decided){
+  const scripted=isScripted(v);
+  if(S.approvalOpen&&!S.decided&&(scripted||APPROVEISH.test(v))){
     bot('這一步會對外送出，請在卡片上按「核准送 1999」。打字不能代替核准。',{delay:280})
       .then(()=>setChips(S.chips.length?S.chips:approvalChips()));
     return;
   }
+  if(!scripted){askLLM(v);return}
   const p=S.chips.find(c=>c.primary)||S.chips[0];
   if(p) p.run();
   else bot('這個示範已走完。可以按「重新開始」。',{delay:280});
