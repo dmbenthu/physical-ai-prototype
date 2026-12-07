@@ -198,6 +198,68 @@ body.panel-open .proto{right:454px}
   body.panel-open .proto{right:14px}
 }
 .leaflet-container{font-family:var(--font)}
+
+/* v7: camera picking (inline map card, selection chips, map overlay) */
+.pinbtn{border:0;background:transparent;color:var(--muted);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.pinbtn:hover{background:var(--accent-soft);color:var(--accent)}
+.pinbtn svg{width:19px;height:19px}
+.seltray{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px;justify-content:flex-start}
+.seltray.on{display:flex}
+.selchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 6px 4px 12px;font-size:13.5px;font-weight:600}
+.selchip svg{width:15px;height:15px;flex:none}
+.selchip .xx{border:0;background:none;color:var(--accent);width:20px;height:20px;border-radius:50%;line-height:1;font-size:15px;padding:0}
+.selchip .xx:hover{background:rgba(61,90,237,.15)}
+.selchip .lab{background:none;border:0;color:inherit;font:inherit;padding:0;display:inline-flex;gap:6px;align-items:center}
+.mm{height:210px;border-radius:12px;border:1px solid var(--line);overflow:hidden;position:relative;background:#eceae6;margin:10px 0 4px;isolation:isolate}
+.mm .leaflet-control-attribution{font-size:10px}
+.cpinw{background:none;border:0}
+.cpin{width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#5a6072;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.cpin>span{transform:rotate(45deg);display:block;line-height:1}
+.cpin.sensor{background:#2f7de1}
+.cpin.cctv{background:#5a6072}
+.cpin.hi{background:var(--accent);box-shadow:0 0 0 4px rgba(61,90,237,.25),0 1px 4px rgba(0,0,0,.35)}
+.cpin.sel{background:var(--ok);box-shadow:0 0 0 4px rgba(31,122,77,.28),0 1px 4px rgba(0,0,0,.35)}
+.cands{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cand{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;transition:.15s}
+.cand:hover,.cand.hov{border-color:var(--accent);background:var(--accent-soft)}
+.cand .thumb{width:92px;flex:none;border-radius:8px;overflow:hidden;background:#2a2e38;line-height:0}
+.cand .thumb svg,.thumb svg{display:block;width:100%;height:auto}
+.cand .ct{flex:1;min-width:0;line-height:1.45}
+.cand .ct b{font-size:14.5px}
+.cand .ct .d{font-size:12.5px;color:var(--muted)}
+.cand .no{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#5a6072;color:#fff;font-size:11px;font-weight:700;margin-right:6px}
+.picked{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.picked .thumb{width:72px;border-radius:8px;overflow:hidden;line-height:0}
+.vrow{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.vrow:first-of-type{border-top:0}
+.vrow .thumb{width:104px;flex:none;border-radius:8px;overflow:hidden;line-height:0}
+.vbig{border-radius:12px;overflow:hidden;line-height:0;margin:10px 0 6px;background:#2a2e38}
+.vbig svg{width:100%;height:auto;display:block}
+.vfind{font-weight:650}
+.vfind.w{color:var(--warn)} .vfind.n{color:var(--ok)}
+.mapov{position:fixed;inset:0;z-index:60;background:rgba(16,16,14,.35);display:none;align-items:center;justify-content:center;padding:24px}
+.mapov.open{display:flex}
+.mapbox{width:min(1100px,100%);height:min(720px,100%);background:var(--surface);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden}
+.mapbox .mh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mapbox .mh h3{margin:0;font-size:17px}
+.mapbox .mh .sub{color:var(--muted);font-size:13px}
+.mapbox .mh .x{margin-left:auto;border:0;background:none;width:32px;height:32px;border-radius:8px;color:var(--muted);font-size:20px}
+.mapbox .mh .x:hover{background:#f3f2ee}
+.mtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.mtools .sepv{width:1px;height:22px;background:var(--line);margin:0 4px}
+.fchip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font-size:13.5px;display:inline-flex;gap:6px;align-items:center;color:var(--muted)}
+.fchip i{width:9px;height:9px;border-radius:50%;display:inline-block;background:#c9c7c0}
+.fchip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.fchip.on.cctv i{background:#5a6072} .fchip.on.sensor i{background:#2f7de1}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.mmap{flex:1;min-height:0;position:relative;background:#eceae6;isolation:isolate}
+.mf{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}
+.mf .cnt{color:var(--muted);font-size:14px;flex:1}
+.mf .cnt b{color:var(--text)}
+.boxlayer{position:absolute;inset:0;z-index:1000;cursor:crosshair;touch-action:none}
+.boxrect{position:absolute;border:2px dashed var(--accent);background:rgba(61,90,237,.12);pointer-events:none}
+.mapnote{position:absolute;left:8px;bottom:8px;z-index:900;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:11.5px;color:var(--muted)}
+@media (max-width:700px){.mapov{padding:0}.mapbox{border-radius:0;height:100%}.cand .thumb{width:76px}}
 </style>
 </head>
 <body class="home">
@@ -222,8 +284,10 @@ body.panel-open .proto{right:454px}
     <div class="msgs" id="msgs"><div class="msgs-in" id="msgsIn"></div></div>
     <div class="dock">
       <div class="chips" id="chips"></div>
+      <div class="seltray" id="selTray" aria-label="已選攝影機"></div>
       <form class="inputrow" id="form" autocomplete="off">
         <input id="inp" placeholder="輸入訊息，或點上面的建議…" aria-label="訊息">
+        <button class="pinbtn" type="button" id="pinBtn" title="用地圖選攝影機" aria-label="用地圖選攝影機"></button>
         <button class="send" type="submit" aria-label="送出">➤</button>
       </form>
       <div class="links">
@@ -277,6 +341,22 @@ body.panel-open .proto{right:454px}
   </div>
   <div class="sub">前六項取自 IoT Agent Platform；規則與租戶為本原型示意。</div>
   <div class="btns" style="margin-top:14px"><button class="btn" id="advClose" type="button">關閉</button></div>
+</div>
+
+<div class="mapov" id="mapOv" role="dialog" aria-label="用地圖選攝影機">
+  <div class="mapbox">
+    <div class="mh"><h3>用地圖選攝影機與感測器</h3><span class="sub">模擬點位・示範資料</span><button class="x" id="ovClose" type="button" aria-label="關閉">×</button></div>
+    <div class="mtools">
+      <button class="fchip cctv on" type="button" data-f="cctv"><i></i>CCTV</button>
+      <button class="fchip sensor on" type="button" data-f="sensor"><i></i>淹水感測器</button>
+      <span class="sepv"></span>
+      <button class="btn" type="button" id="ovBox">框選</button>
+      <button class="btn" type="button" id="ovAll">選取範圍內全部</button>
+      <button class="btn ghost" type="button" id="ovClear">清除</button>
+    </div>
+    <div class="mmap" id="ovMap"></div>
+    <div class="mf"><span class="cnt" id="ovCount"></span><button class="btn pri" type="button" id="ovDone">完成</button></div>
+  </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -453,10 +533,18 @@ async function askLLM(v){
 $('#form').onsubmit=e=>{
   e.preventDefault();const v=$('#inp').value.trim();if(!v||S.busy)return;$('#inp').value='';userSay(v);
   const scripted=isScripted(v);
-  if(S.approvalOpen&&!S.decided&&(scripted||APPROVEISH.test(v))){
+  const flowAppr=S.approvalOpen&&!S.decided,pend=flowAppr||S.vlmPend>0;
+  if(pend&&(scripted||APPROVEISH.test(v))){
+    const keep=S.chips.slice();
     bot('這一步會對外送出，請在卡片上按「核准送 1999」。打字不能代替核准。',{delay:280})
-      .then(()=>setChips(S.chips.length?S.chips:approvalChips()));
+      .then(()=>setChips(flowAppr?(S.chips.length?S.chips:approvalChips()):keep));
     return;
+  }
+  // 選攝影機：在地點、VLM 指令比對（本機判斷，不經 LLM）
+  if(!S.chips.some(c=>norm(c.label)===norm(v))){
+    const pi=placeIntent(v);if(pi){showPlace(pi,v);return}
+    if(VLMRE.test(v)){runVlm();return}
+    if(MAPRE.test(v)){botKeep('好，已打開地圖。點點位可選取，也可以框選或「選取範圍內全部」。',{delay:200}).then(()=>openOverlay());return}
   }
   if(!scripted){askLLM(v);return}
   const p=S.chips.find(c=>c.primary)||S.chips[0];
@@ -707,6 +795,7 @@ async function start(){
   msgsIn.innerHTML='';$('#auditList').innerHTML='';$('#advRules').textContent='0';
   S.mapReady=false;MapView.setEvent(false);renderCam();
   setPend(0);progress(1,1);setChips([]);closeAll();openPanel(false);
+  SEL.clear();renderTray();$('#mapOv').classList.remove('open');
   document.body.classList.add('home');
   setChips([{label:'我想處理淹水',primary:true,run:sFlood}]);
 }
@@ -863,8 +952,288 @@ async function feedback(sent){
 }
 
 buildStepper();
+/* ===== v7: 用地圖選攝影機（全部為模擬點位） ===== */
+const CAMS=[
+ // 凹子底公園（鼓山區，OSM 約 22.6595, 120.2986）
+ {id:'凹子底公園-NE-03',type:'cctv',area:'凹子底',lat:22.6608,lng:120.2997,desc:'東北角出入口，朝向園外道路'},
+ {id:'凹子底公園-N-01',type:'cctv',area:'凹子底',lat:22.6609,lng:120.2986,desc:'北側步道，朝東'},
+ {id:'凹子底公園-E-02',type:'cctv',area:'凹子底',lat:22.6595,lng:120.3001,desc:'東側出入口，朝南'},
+ {id:'凹子底公園-S-04',type:'cctv',area:'凹子底',lat:22.6581,lng:120.2987,desc:'南側廣場，朝北'},
+ {id:'左營-蓮池潭-C12',type:'cctv',area:'左營',lat:22.6838,lng:120.2955,desc:'蓮池潭北側路口'},
+ {id:'左營-高鐵站-C03',type:'cctv',area:'左營',lat:22.6870,lng:120.3086,desc:'站前廣場周邊'},
+ {id:'左營-軍校路口-C05',type:'cctv',area:'左營',lat:22.6728,lng:120.2890,desc:'路口，朝西'},
+ {id:'左營-博愛路-FS-02',type:'sensor',area:'左營',lat:22.6702,lng:120.3055,desc:'低窪路段水位計'},
+ {id:'鼓山-美術館路-C21',type:'cctv',area:'鼓山',lat:22.6560,lng:120.2870,desc:'美術館路段，朝北'},
+ {id:'鼓山-龍德路-C18',type:'cctv',area:'鼓山',lat:22.6470,lng:120.2790,desc:'路口，朝東'},
+ {id:'鼓山-臨海路-FS-04',type:'sensor',area:'鼓山',lat:22.6368,lng:120.2765,desc:'地下道入口水位計'},
+ {id:'前鎮-示範站 FS-023',type:'sensor',area:'前鎮',lat:22.5965,lng:120.3095,desc:'本示範的觸發站'},
+ {id:'前鎮-中山三路-C31',type:'cctv',area:'前鎮',lat:22.6040,lng:120.3050,desc:'路口，朝南'},
+ {id:'前鎮-成功二路-C34',type:'cctv',area:'前鎮',lat:22.5990,lng:120.3010,desc:'路口，朝東'},
+ {id:'前鎮-FS-024',type:'sensor',area:'前鎮',lat:22.5920,lng:120.3150,desc:'側溝水位計'},
+ {id:'苓雅-四維路-C41',type:'cctv',area:'苓雅',lat:22.6205,lng:120.3225,desc:'路口，朝北'},
+ {id:'苓雅-FS-01',type:'sensor',area:'苓雅',lat:22.6150,lng:120.3190,desc:'低窪路段水位計'},
+ {id:'三民-民族路-C51',type:'cctv',area:'三民',lat:22.6490,lng:120.3130,desc:'路口，朝西'},
+ {id:'三民-FS-03',type:'sensor',area:'三民',lat:22.6420,lng:120.3260,desc:'排水幹線水位計'},
+ {id:'楠梓-後勁溪-FS-02',type:'sensor',area:'楠梓',lat:22.7260,lng:120.3250,desc:'溪畔水位計'},
+ {id:'小港-沿海路-C61',type:'cctv',area:'小港',lat:22.5650,lng:120.3500,desc:'路口，朝東'}
+];
+const CAMBY=Object.fromEntries(CAMS.map(c=>[c.id,c]));
+const AREAS={
+ '凹子底':{label:'凹子底公園',center:[22.6595,120.2986],zoom:16},
+ '左營':{label:'左營區',center:[22.6780,120.2990],zoom:13},
+ '鼓山':{label:'鼓山區',center:[22.6480,120.2800],zoom:13},
+ '前鎮':{label:'前鎮區',center:[22.5990,120.3070],zoom:14},
+ '苓雅':{label:'苓雅區',center:[22.6180,120.3200],zoom:14},
+ '三民':{label:'三民區',center:[22.6450,120.3200],zoom:14}
+};
+const TYPE_LABEL={cctv:'CCTV',sensor:'淹水感測器'};
+const OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const SEL=new Map();           // id -> cam（目前選取，顯示在輸入框上方）
+const ICON_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l6-3v9l-6-3z"/></svg>';
+const ICON_DROP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3z"/></svg>';
+const ICON_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+$('#pinBtn').innerHTML=ICON_PIN;
+
+/* --- 模擬畫面（SVG，明確標示非真實影像） --- */
+let _fid=0;
+function frameSvg(c,o){o=o||{};const u='fr'+(++_fid),r=rng(parseInt(hash(c.id),16));
+  let bl='';for(let i=0;i<7;i++){const w=30+r()*34,x=i*48-8+r()*10,hh=24+r()*46;bl+=`<rect x="${x.toFixed(0)}" y="${(104-hh).toFixed(0)}" width="${w.toFixed(0)}" height="${hh.toFixed(0)}" fill="${i%2?'#3a4150':'#444b5c'}"/>`}
+  const sh=c.type==='sensor';
+  let s=`<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模擬畫面"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8499"/><stop offset="1" stop-color="#4a5163"/></linearGradient></defs>
+  <rect width="320" height="180" fill="url(#${u})"/>${bl}
+  <polygon points="0,180 0,118 120,100 200,100 320,118 320,180" fill="#2c3039"/>
+  <polygon points="0,118 120,100 112,100 0,108" fill="#5b6070"/><polygon points="320,118 200,100 208,100 320,108" fill="#5b6070"/>
+  <g stroke="#d8d6cc" stroke-width="2.4" stroke-dasharray="9 8" opacity=".75"><line x1="160" y1="102" x2="160" y2="180"/></g>`;
+  if(o.water){s+=`<ellipse cx="160" cy="150" rx="104" ry="19" fill="#8fc0e8" opacity=".5"/><ellipse cx="160" cy="146" rx="70" ry="10" fill="#bfe0f7" opacity=".35"/><g stroke="#e8f4ff" stroke-width="1.4" opacity=".6"><line x1="96" y1="148" x2="128" y2="148"/><line x1="170" y1="154" x2="216" y2="154"/></g>`;
+    if(o.box)s+=`<rect x="52" y="126" width="216" height="48" fill="none" stroke="#f08a1c" stroke-width="2.4" rx="4"/><rect x="52" y="108" width="132" height="18" fill="#f08a1c" rx="3"/><text x="58" y="121" font-size="11.5" fill="#fff" font-weight="700" font-family="sans-serif">${esc(o.box)}</text>`}
+  if(sh)s+=`<rect x="0" y="0" width="320" height="180" fill="#252a35" opacity=".55"/>`;
+  s+=`<rect x="0" y="0" width="320" height="19" fill="#000" opacity=".38"/><text x="8" y="13.5" font-size="10.5" fill="#fff" font-family="sans-serif">${esc(c.id)}</text><circle cx="262" cy="9.5" r="3.4" fill="#e0453a"/><text x="269" y="13.5" font-size="10.5" fill="#fff" font-family="sans-serif">模擬</text>
+  <text x="160" y="173" text-anchor="middle" font-size="10.5" fill="#fff" opacity=".78" font-family="sans-serif">模擬畫面・非真實影像</text></svg>`;
+  return s}
+
+/* --- 地圖元件：Leaflet + OSM；失敗時退回自繪 SVG --- */
+function GeoMap(el,o){
+  let lm=null,layer=null,mode='svg',pts=[],st={sel:new Set(),hi:null,vis:()=>true,num:false},dead=false,ro=null;
+  const AREA_TXT=[['左營',22.690,120.290],['鼓山',22.640,120.270],['三民',22.650,120.320],['苓雅',22.612,120.330],['前鎮',22.590,120.320],['小港',22.560,120.360],['楠梓',22.724,120.290]];
+  function initL(){
+    lm=L.map(el,{zoomControl:!o.noZoom,scrollWheelZoom:!!o.wheel,attributionControl:true,preferCanvas:true}).setView(o.center,o.zoom);
+    const tl=L.tileLayer(OSM,{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(lm);
+    let ok=0,bad=0;tl.on('tileload',()=>ok++);
+    tl.on('tileerror',()=>{bad++;if(bad>=3&&!ok&&!dead)toSvg('底圖載入失敗，改用示意圖')});
+    layer=L.layerGroup().addTo(lm);mode='leaflet';
+    if(o.fit&&o.fit.length)lm.fitBounds(L.latLngBounds(o.fit.map(p=>[p.lat,p.lng])).pad(.03));
+  }
+  function toSvg(note){try{lm&&lm.remove()}catch(e){}lm=null;layer=null;mode='svg';el.innerHTML='';el.classList.add('svgmode');draw();
+    if(note)el.insertAdjacentHTML('beforeend',`<div class="mapnote">${note}</div>`)}
+  function bounds(){const a=pts.length?pts:CAMS;let s=90,n=-90,w=180,e=-180;a.forEach(p=>{s=Math.min(s,p.lat);n=Math.max(n,p.lat);w=Math.min(w,p.lng);e=Math.max(e,p.lng)});
+    const dl=Math.max(n-s,.004)*.25,dg=Math.max(e-w,.004)*.25;return{s:s-dl,n:n+dl,w:w-dg,e:e+dg}}
+  function proj(lat,lng){
+    if(mode==='leaflet'){const p=lm.latLngToContainerPoint([lat,lng]);return[p.x,p.y]}
+    const b=bounds(),W=el.clientWidth||600,H=el.clientHeight||300;return[(lng-b.w)/(b.e-b.w)*W,(1-(lat-b.s)/(b.n-b.s))*H]}
+  function label(p,i){return st.num?String(i+1):(p.type==='sensor'?ICON_DROP:ICON_CAM)}
+  function draw(){
+    if(mode==='leaflet'){layer.clearLayers();
+      pts.forEach((p,i)=>{if(!st.vis(p))return;
+        const cls=`cpin ${p.type}${st.sel.has(p.id)?' sel':''}${st.hi===p.id?' hi':''}`;
+        const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'cpinw',html:`<div class="${cls}"><span>${st.num?i+1:`<span style="display:block;width:13px;height:13px">${p.type==='sensor'?ICON_DROP:ICON_CAM}</span>`}</span></div>`,iconSize:[26,26],iconAnchor:[13,26]}),keyboard:false});
+        m.bindTooltip(`${esc(p.id)}（模擬點位）`,{direction:'top',offset:[0,-24]});
+        m.on('click',()=>o.onClick&&o.onClick(p.id));m.on('mouseover',()=>o.onHover&&o.onHover(p.id));layer.addLayer(m)});
+      return}
+    const W=el.clientWidth||600,H=el.clientHeight||300,px=proj;
+    let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;background:#eceae6" xmlns="http://www.w3.org/2000/svg">`;
+    for(let i=1;i<12;i++)s+=`<line x1="${i*W/12}" y1="0" x2="${i*W/12}" y2="${H}" stroke="#ddd9d2"/>`;
+    for(let i=1;i<8;i++)s+=`<line x1="0" y1="${i*H/8}" x2="${W}" y2="${i*H/8}" stroke="#ddd9d2"/>`;
+    {const a=px(22.6611,120.2972),b=px(22.6579,120.3000);s+=`<rect x="${Math.min(a[0],b[0])}" y="${Math.min(a[1],b[1])}" width="${Math.abs(b[0]-a[0])}" height="${Math.abs(b[1]-a[1])}" fill="#cfe6cf" stroke="#9cc79c" rx="4"/>`;
+      const c=px(22.6595,120.2986);if(Math.abs(b[0]-a[0])>40)s+=`<text x="${c[0]}" y="${c[1]}" font-size="12" fill="#5d8a5d" text-anchor="middle">凹子底森林公園</text>`}
+    AREA_TXT.forEach(t=>{const[x,y]=px(t[1],t[2]);if(x>20&&x<W-20&&y>14&&y<H-6)s+=`<text x="${x}" y="${y}" font-size="13" fill="#8a877e" text-anchor="middle" opacity=".8">${t[0]}</text>`});
+    pts.forEach((p,i)=>{if(!st.vis(p))return;const[x,y]=px(p.lat,p.lng);const sel=st.sel.has(p.id),hi=st.hi===p.id;
+      const col=sel?'#1f7a4d':hi?'#3d5aed':p.type==='sensor'?'#2f7de1':'#5a6072';
+      s+=`<g data-id="${esc(p.id)}" style="cursor:pointer"><title>${esc(p.id)}（模擬點位）</title>`+
+        (p.type==='sensor'?`<rect x="${x-9}" y="${y-9}" width="18" height="18" rx="4" fill="${col}" stroke="#fff" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="10" fill="${col}" stroke="#fff" stroke-width="2"/>`)+
+        (st.num?`<text x="${x}" y="${y+4}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${i+1}</text>`:'')+`</g>`});
+    s+=`<text x="8" y="${H-8}" font-size="11" fill="#8a877e">示意底圖（非真實地圖）・模擬點位</text></svg>`;
+    el.innerHTML=s;
+    el.querySelectorAll('g[data-id]').forEach(g=>{g.onclick=()=>o.onClick&&o.onClick(g.dataset.id);g.onmouseenter=()=>o.onHover&&o.onHover(g.dataset.id)});
+  }
+  if(window.L){try{initL()}catch(e){console.warn('leaflet failed',e);lm=null;mode='svg'}}
+  if(mode==='svg'){el.classList.add('svgmode')}
+  if('ResizeObserver' in window){ro=new ResizeObserver(()=>{if(dead)return;if(mode==='leaflet')lm.invalidateSize();else draw()});ro.observe(el)}
+  const api={
+    mode:()=>mode,
+    setPoints(a,fit){pts=a;if(fit&&mode==='leaflet'&&a.length)lm.fitBounds(L.latLngBounds(a.map(p=>[p.lat,p.lng])).pad(.03));api.refresh()},
+    refresh(x){if(x)Object.assign(st,x);draw()},
+    invalidate(){if(mode==='leaflet'){lm.invalidateSize();if(o.fit&&o.fit.length)lm.fitBounds(L.latLngBounds(o.fit.map(p=>[p.lat,p.lng])).pad(.03))}else draw()},
+    inView(){return pts.filter(p=>{if(!st.vis(p))return false;if(mode==='leaflet')return lm.getBounds().contains([p.lat,p.lng]);return true})},
+    boxMode(on,cb){
+      const old=el.querySelector('.boxlayer');if(old)old.remove();
+      if(mode==='leaflet'){on?lm.dragging.disable():lm.dragging.enable()}
+      if(!on)return;
+      const lay=h('<div class="boxlayer"></div>');el.appendChild(lay);let a=null,rect=null;
+      const pos=e=>{const r=lay.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+      lay.onpointerdown=e=>{a=pos(e);lay.setPointerCapture(e.pointerId);rect=h('<div class="boxrect"></div>');lay.appendChild(rect)};
+      lay.onpointermove=e=>{if(!a)return;const b=pos(e);Object.assign(rect.style,{left:Math.min(a[0],b[0])+'px',top:Math.min(a[1],b[1])+'px',width:Math.abs(b[0]-a[0])+'px',height:Math.abs(b[1]-a[1])+'px'})};
+      lay.onpointerup=e=>{if(!a)return;const b=pos(e),x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);a=null;
+        const ids=pts.filter(p=>{if(!st.vis(p))return false;const q=proj(p.lat,p.lng);return q[0]>=x0&&q[0]<=x1&&q[1]>=y0&&q[1]<=y1}).map(p=>p.id);
+        lay.remove();if(mode==='leaflet')lm.dragging.enable();cb(ids)};
+    },
+    destroy(){dead=true;ro&&ro.disconnect();try{lm&&lm.remove()}catch(e){}el.innerHTML=''}
+  };
+  return api;
+}
+
+/* --- 選取列（輸入框上方） --- */
+function renderTray(){
+  const t=$('#selTray');t.innerHTML='';const a=[...SEL.values()];t.classList.toggle('on',a.length>0);
+  if(!a.length)return;
+  const mk=(txt,onOpen,onX)=>{const c=h(`<span class="selchip">${ICON_CAM}<button type="button" class="lab"></button><button type="button" class="xx" aria-label="取消選取">×</button></span>`);
+    $('.lab',c).textContent=txt;$('.lab',c).onclick=onOpen;$('.xx',c).onclick=onX;return c};
+  if(a.length<=3)a.forEach(c=>t.appendChild(mk(c.id,()=>openOverlay(),()=>{SEL.delete(c.id);renderTray()})));
+  else t.appendChild(mk(`已選 ${a.length} 個點位`,()=>openOverlay(),()=>{SEL.clear();renderTray()}));
+}
+function botKeep(content,opt){const keep=S.chips.slice();return bot(content,opt).then(m=>{if(m)setChips(keep);return m})}
+
+/* --- 對話內的小地圖卡 --- */
+function dirOf(v){const t=v.replace(/凹子底/g,'');let dy=0,dx=0;
+  if(/東北|NE/i.test(t)){dy=1;dx=1}else if(/西北|NW/i.test(t)){dy=1;dx=-1}else if(/東南|SE/i.test(t)){dy=-1;dx=1}else if(/西南|SW/i.test(t)){dy=-1;dx=-1}
+  else if(/北/.test(t))dy=1;else if(/南/.test(t))dy=-1;else if(/東/.test(t))dx=1;else if(/西/.test(t))dx=-1;
+  const nm=dy&&dx?(dy>0?'北':'南')+(dx>0?'東':'西')+'角':dy?(dy>0?'北':'南')+'側':dx?(dx>0?'東':'西')+'側':'';
+  return{dx,dy,nm}}
+function candidates(key,v){const A=AREAS[key],d=dirOf(v);
+  let list=CAMS.filter(c=>c.area===key&&c.type==='cctv');
+  if(d.nm&&key==='凹子底'){const sc=c=>((c.lat-A.center[0])*d.dy+(c.lng-A.center[1])*d.dx*1.1)*1e4;list=list.slice().sort((a,b)=>sc(b)-sc(a))}
+  return{list:list.slice(0,3),dir:d.nm}}
+function camPickCard(key,v){
+  const A=AREAS[key],cd=candidates(key,v),list=cd.list;let gm=null;
+  const c=h('<div class="card campick"></div>');
+  const hiId=cd.dir&&key==='凹子底'?list[0].id:null;
+  function build(){
+    c.innerHTML=`<h4>${A.label}附近有 ${list.length} 支攝影機</h4>
+      <p class="key">${hiId?`已把最符合「${cd.dir}」的排在 1 號。`:'點地圖上的圖釘，或點下面的一支。'}<span class="tag">模擬點位</span></p>
+      <div class="mm"></div>
+      <div class="cands">${list.map((x,i)=>`<div class="cand" data-id="${esc(x.id)}"><div class="thumb">${frameSvg(x,{water:false})}</div>
+        <div class="ct"><b><span class="no">${i+1}</span>${esc(x.id)}</b>${x.id===hiId?'<span class="tag src">最符合</span>':''}<div class="d">${esc(x.desc)}・模擬畫面</div></div>
+        <button class="btn${x.id===hiId?' pri':''}" type="button" data-pick>選這支</button></div>`).join('')}</div>
+      <div class="btns"><button class="btn ghost" type="button" data-act="ov">在完整地圖上選</button></div>`;
+    $$('.cand',c).forEach(r=>{r.onmouseenter=()=>gm&&gm.refresh({hi:r.dataset.id});$('[data-pick]',r).onclick=()=>pick(r.dataset.id)});
+    $('[data-act=ov]',c).onclick=()=>openOverlay();
+    const mm=$('.mm',c);
+    gm=GeoMap(mm,{center:A.center,zoom:A.zoom,noZoom:false,fit:list,onClick:id=>pick(id),onHover:id=>{$$('.cand',c).forEach(r=>r.classList.toggle('hov',r.dataset.id===id))}});
+    gm.setPoints(list,true);gm.refresh({num:true,hi:hiId});
+  }
+  function pick(id){
+    const cam=CAMBY[id];SEL.clear();SEL.set(id,cam);renderTray();
+    try{gm&&gm.destroy()}catch(e){}gm=null;
+    c.innerHTML=`<div class="picked"><div class="thumb">${frameSvg(cam,{})}</div><div style="flex:1;min-width:150px"><div style="font-size:12.5px;color:var(--muted)">已選攝影機<span class="tag">模擬點位</span></div><b>${esc(id)}</b><div style="font-size:13px;color:var(--muted)">${esc(cam.desc)}</div></div><button class="btn ghost" type="button" data-act="re">重新選</button></div>`;
+    $('[data-act=re]',c).onclick=()=>{SEL.delete(id);renderTray();build();setTimeout(()=>gm&&gm.invalidate(),30)};
+    const f=h(`<div><p>已選好「${esc(id)}」，它會留在輸入框上方。接著可以直接說：</p><div class="btns" style="margin-top:8px"><button class="btn pri" type="button" data-act="vlm">這支跑 VLM 看有沒有積水</button></div></div>`);
+    $('[data-act=vlm]',f).onclick=()=>{if(S.busy)return;userSay('這支跑 VLM 看有沒有積水');runVlm()};
+    botKeep(f,{delay:260});
+  }
+  c._init=()=>{build();setTimeout(()=>gm&&gm.invalidate(),30)};
+  return c;
+}
+async function showPlace(pi,v){
+  if(pi.key){const c=camPickCard(pi.key,v);
+    const m=await botKeep([pi.key==='凹子底'?'找到凹子底公園附近的攝影機。':`找到${AREAS[pi.key].label}的攝影機。`,c],{delay:380});
+    if(m)c._init();
+  }
+}
+const CAMW=/攝影機|鏡頭|監視器|camera|cctv/i;
+function placeIntent(v){
+  const key=Object.keys(AREAS).find(k=>v.includes(k));
+  if(key&&(key==='凹子底'||(CAMW.test(v)&&!/幾|多少|什麼|為什麼|如何|怎麼|是什麼|\?|？/.test(v))))return{key};
+  return null}
+const VLMRE=/vlm|(跑|分析|判讀|辨識|檢查|看看?).{0,8}(積水|淹水|水)|有沒有積水|有無積水|有沒有淹水/i;
+const MAPRE=/(開|打開|顯示|用).{0,3}地圖|地圖.{0,3}(選|挑)|(選|挑|指定|找).{0,6}(攝影機|鏡頭|監視器)|哪.{0,3}(攝影機|鏡頭)/;
+
+/* --- 完整地圖（疊層，可多選） --- */
+const OV={gm:null,filt:{cctv:true,sensor:true},box:false};
+function ovCount(){const n=SEL.size;$('#ovCount').innerHTML=n?`已選 <b>${n}</b> 個點位`:'還沒選，點地圖上的點，或用「框選」';}
+function ovRefresh(){OV.gm&&OV.gm.refresh({sel:new Set(SEL.keys()),vis:p=>OV.filt[p.type]});ovCount()}
+function ovToggle(id){SEL.has(id)?SEL.delete(id):SEL.set(id,CAMBY[id]);ovRefresh()}
+function ovAddIds(ids){ids.forEach(id=>SEL.set(id,CAMBY[id]));ovRefresh()}
+function setBox(on){OV.box=on;$('#ovBox').classList.toggle('on',on);OV.gm&&OV.gm.boxMode(on,ids=>{setBox(false);ovAddIds(ids)})}
+function openOverlay(){
+  $('#mapOv').classList.add('open');
+  if(!OV.gm){
+    OV.gm=GeoMap($('#ovMap'),{center:[22.64,120.31],zoom:12,wheel:true,fit:CAMS,onClick:ovToggle});
+    OV.gm.setPoints(CAMS,true);
+  }
+  setTimeout(()=>{OV.gm.invalidate();ovRefresh()},60);
+}
+function closeOverlay(){setBox(false);$('#mapOv').classList.remove('open');renderTray()}
+$('#pinBtn').onclick=openOverlay;
+$('#ovClose').onclick=closeOverlay;$('#ovDone').onclick=()=>{const n=SEL.size;closeOverlay();if(n)ovDoneMsg(n)};
+$('#mapOv').addEventListener('mousedown',e=>{if(e.target.id==='mapOv')closeOverlay()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mapOv').classList.contains('open'))closeOverlay()});
+$$('#mapOv .fchip').forEach(b=>b.onclick=()=>{const k=b.dataset.f;OV.filt[k]=!OV.filt[k];b.classList.toggle('on',OV.filt[k]);ovRefresh()});
+$('#ovBox').onclick=()=>setBox(!OV.box);
+$('#ovAll').onclick=()=>{setBox(false);ovAddIds(OV.gm.inView().map(p=>p.id))};
+$('#ovClear').onclick=()=>{SEL.clear();ovRefresh()};
+function ovDoneMsg(n){
+  const a=[...SEL.values()],cams=a.filter(x=>x.type==='cctv').length;
+  const f=h(`<div><p>已把 ${n} 個點位帶回對話（${cams} 支攝影機、${n-cams} 個感測器），在輸入框上方。要分析的話可以說：</p><div class="btns" style="margin-top:8px"><button class="btn pri" type="button" data-act="vlm">${n>1?'這些':'這支'}跑 VLM 看有沒有積水</button></div></div>`);
+  $('[data-act=vlm]',f).onclick=()=>{if(S.busy)return;userSay(`${n>1?'這些':'這支'}跑 VLM 看有沒有積水`);runVlm()};
+  botKeep(f,{delay:240});
+}
+
+/* --- 腳本化 VLM 結果（模擬） --- */
+function vlmFor(c){
+  if(c.id==='凹子底公園-NE-03')return{water:true,depth:5,conf:.87};
+  const k=parseInt(hash(c.id),16)%3;
+  return k===0?{water:false,conf:.94}:k===1?{water:true,depth:3,conf:.81}:{water:true,depth:8,conf:.78};
+}
+function vlmCard(cams){
+  const res=cams.map(c=>({c,r:vlmFor(c)})),wet=res.filter(x=>x.r.water);
+  const ts=nowStr();
+  const rowTxt=x=>x.r.water?`路面積水約 ${x.r.depth} 公分（信心 ${Math.round(x.r.conf*100)}%）`:`未看到路面積水（信心 ${Math.round(x.r.conf*100)}%）`;
+  const one=res.length===1;
+  const c=h(`<div class="card vlm"><h4>VLM 判讀結果<span class="tag">模擬</span></h4>
+    <p class="key">${one?esc(rowTxt(res[0])):`共 ${res.length} 支，${wet.length} 支疑似積水`}　${esc(ts)}（台北時間）</p>
+    ${one?`<div class="vbig">${frameSvg(res[0].c,{water:res[0].r.water,box:res[0].r.water?`積水 約${res[0].r.depth}cm ${res[0].r.conf.toFixed(2)}`:''})}</div>
+      <dl class="kv"><dt>攝影機</dt><dd>${esc(res[0].c.id)}<div style="color:var(--muted);font-size:12.5px">${esc(res[0].c.desc)}・模擬點位</div></dd>
+      <dt>判讀</dt><dd><span class="vfind ${res[0].r.water?'w':'n'}">${esc(rowTxt(res[0]))}</span><div style="color:var(--muted);font-size:12.5px">${res[0].r.water?'未發現車輛受困或行人涉水':'路面乾燥'}</div></dd>
+      <dt>時間</dt><dd>${esc(ts)}</dd></dl>`
+    :res.map(x=>`<div class="vrow"><div class="thumb">${frameSvg(x.c,{water:x.r.water,box:''})}</div><div><b style="font-size:14.5px">${esc(x.c.id)}</b><div class="vfind ${x.r.water?'w':'n'}" style="font-size:14px">${esc(rowTxt(x))}</div></div></div>`).join('')}
+    <div class="detail open" style="display:block">
+      <div class="sec">安全檢查</div>
+      <ul class="sec-list"><li><em>✓</em><span><b>OpenShell</b>：讀取攝影機畫面 → 放行；<br>寫入 1999 → 只允許經 1999 連接器，待人工核准</span></li></ul>
+    </div>
+    <div class="vact"></div></div>`);
+  const act=$('.vact',c);
+  if(!wet.length){act.innerHTML='<p class="key" style="margin-top:10px">沒有需要通報的項目，不用做任何對外動作。</p>';return{card:c,wet}}
+  const place=wet.map(x=>x.c.id).join('、');
+  act.innerHTML=`<div class="sec">建議動作：建立 1999 案件（草稿）</div>
+    <dl class="kv"><dt>類別</dt><dd>道路積水</dd><dt>地點</dt><dd>${esc(place)}（模擬點位）</dd><dt>派工備註</dt><dd>清溝、派移動式抽水機</dd></dl>
+    <div class="btns"><button class="btn pri" type="button" data-b="ok">核准送 1999</button><button class="btn" type="button" data-b="no">先不通報</button></div>
+    <p class="key" style="margin-top:8px">這是建議。對外送出前需要你按「核准送 1999」，打字不能代替核准。</p>`;
+  S.vlmPend=(S.vlmPend||0)+1;setPend((S.pend||0)+1);
+  let done=false;
+  const fin=txt=>{done=true;S.vlmPend=Math.max(0,(S.vlmPend||1)-1);setPend(Math.max(0,(S.pend||1)-1));
+    $$('[data-b]',act).forEach(b=>b.disabled=true);act.insertAdjacentHTML('beforeend',`<p class="key" style="margin-top:8px;color:var(--ok);font-weight:600">${txt}</p>`)};
+  audit('VLM 判讀（模擬）','系統','VLM 判讀 示意',wet.length?'建議通報，等待人工核准':'無異常',`${res.length} 支攝影機；${wet.length} 支疑似積水；讀取放行`,'allow');
+  $('[data-b=ok]',act).onclick=()=>{if(done||S.busy)return;userSay('核准送 1999');
+    audit('核准送 1999（VLM 判讀建議）',S.approver,'VLM 判讀 示意','核准',`${place}；經 1999 連接器寫入（模擬，未真正送出）`,'allow');
+    fin('已核准，已建立草稿 示範-1999-000124（尚未真正送出）');botKeep('已建立 1999 案件草稿，這筆已寫入稽核紀錄。',{delay:260})};
+  $('[data-b=no]',act).onclick=()=>{if(done||S.busy)return;userSay('先不通報');
+    audit('不通報（VLM 判讀建議）',S.approver,'VLM 判讀 示意','不通報',place,'');
+    fin('已選擇先不通報，已記入稽核紀錄');botKeep('好，這次先不通報，已記入稽核紀錄。',{delay:240})};
+  return{card:c,wet}
+}
+async function runVlm(){
+  const all=[...SEL.values()];
+  if(!all.length){
+    const f=h('<div><p>還沒有選攝影機。可以直接說地點，例如「凹子底公園東北角的攝影機」，或按輸入框旁的地圖鈕自己選。</p><div class="btns" style="margin-top:8px"><button class="btn" type="button" data-act="ov">開啟地圖</button></div></div>');
+    $('[data-act=ov]',f).onclick=openOverlay;await botKeep(f,{delay:240});return}
+  const cams=all.filter(x=>x.type==='cctv').slice(0,8),skipS=all.length-all.filter(x=>x.type==='cctv').length;
+  if(!cams.length){await botKeep('選到的都是淹水感測器，沒有影像可以判讀。感測器看的是水位讀數，請改選攝影機再試。',{delay:240});return}
+  const extra=[];if(skipS)extra.push(`${skipS} 個感測器沒有影像，已略過`);if(all.filter(x=>x.type==='cctv').length>8)extra.push('一次最多判讀 8 支（示範限制）');
+  const vc=vlmCard(cams);
+  const m=await botKeep([`好，對 ${cams.length} 支攝影機跑 VLM（模擬結果）${extra.length?'。'+extra.join('；'):''}。`,vc.card],{delay:900});
+}
+
 start();
-window.__proto={mapMode:()=>MapView.mode(),S:()=>S,openPanel,ensureMap:()=>MapView.ensure()};
+window.__proto={SEL,CAMS,ovMode:()=>OV.gm&&OV.gm.mode(),mapMode:()=>MapView.mode(),S:()=>S,openPanel,ensureMap:()=>MapView.ensure()};
 })();
 </script>
 </body>
