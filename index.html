@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical AI 平台・原型示意</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#f7f6f3; --surface:#fff; --line:#e8e6e0; --text:#1c1c1a; --muted:#6f6d66;
+  --accent:#3d5aed; --accent-soft:#eef1fd; --ok:#1f7a4d; --ok-soft:#e8f6ee;
+  --warn:#b56a12; --warn-soft:#faf0e2; --bad:#c43c3c; --bad-soft:#fdecec;
+  --shadow:0 1px 2px rgba(20,20,16,.04),0 8px 24px rgba(20,20,16,.05);
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,-apple-system,sans-serif;
+  --col:680px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:16px;line-height:1.65;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+
+/* top */
+.top{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 22px;position:relative;z-index:20}
+.brand{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;letter-spacing:.2px;background:none;border:0;padding:0}
+.brand i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7b9bff);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}
+.tbtn{border:0;background:transparent;border-radius:10px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;color:var(--text);position:relative}
+.tbtn:hover{background:rgba(0,0,0,.04)}
+.tenant .menu{position:absolute;top:calc(100% + 4px);left:0;min-width:220px;max-height:400px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:none;z-index:30}
+.tenant .menu.open{display:block}
+.tenant .it{padding:6px 10px;border-radius:8px;font-size:14px;display:flex;justify-content:space-between;color:var(--muted)}
+.tenant .it.cur{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tenant .it.dis{cursor:not-allowed;opacity:.65}
+.tenant .hd{font-size:12px;color:var(--muted);padding:4px 10px}
+.sp{flex:1}
+.bell{border:0;background:transparent;border-radius:10px;padding:6px 10px;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.bell:hover{background:rgba(0,0,0,.04)}
+.bell .n{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--line);color:var(--muted);font-size:11px;line-height:18px;text-align:center;font-weight:650}
+.bell.has .n{background:#e24b4b;color:#fff}
+.av{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:13px;border:0}
+.av:hover{filter:brightness(.97)}
+
+/* main chat column */
+main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;transition:padding-right .28s}
+body.panel-open main{padding-right:440px}
+.col{width:100%;max-width:var(--col);margin:0 auto;height:100%;display:flex;flex-direction:column;padding:0 24px}
+.msgs{flex:1;min-height:0;overflow-y:auto;padding:8px 0 12px;scroll-behavior:smooth}
+.msgs-in{display:flex;flex-direction:column;gap:16px;padding-bottom:8px}
+
+/* home hero */
+.hero{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 12px 8px;animation:rise .35s ease}
+body.home .hero{display:flex}
+body.home .msgs{display:none}
+.hero .mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#7b9bff);color:#fff;display:grid;place-items:center;font-size:22px;margin-bottom:18px}
+.hero h1{margin:0 0 6px;font-size:28px;font-weight:600;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--muted);font-size:15px}
+
+.m{display:flex;gap:10px;animation:rise .25s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.m .ico{flex:none;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7b9bff);color:#fff;display:grid;place-items:center;font-size:13px;margin-top:3px}
+.m .bd{min-width:0;flex:1}
+.m .bd>p{margin:0 0 8px}
+.m .bd>p:last-child{margin-bottom:0}
+.m.user{justify-content:flex-end}
+.m.user .bd{flex:none;max-width:80%;background:var(--accent-soft);padding:8px 16px;border-radius:18px 18px 6px 18px}
+.typing{display:inline-flex;gap:5px;padding:8px 0}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s} .typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+/* dock */
+.dock{flex:none;padding:4px 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;justify-content:center}
+body:not(.home) .chips{justify-content:flex-start}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 16px;font-size:14.5px;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.03);transition:.15s}
+.chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+.chip.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.primary:hover{filter:brightness(1.06);background:var(--accent)}
+.inputrow{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:6px 6px 6px 18px;box-shadow:var(--shadow)}
+.inputrow:focus-within{border-color:var(--accent)}
+.inputrow input{flex:1;border:0;outline:0;background:transparent;padding:8px 0;font-size:15.5px}
+.send{border:0;background:var(--accent);color:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.send:hover{filter:brightness(1.06)}
+.links{display:flex;justify-content:center;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.links button{border:0;background:none;color:var(--muted);padding:0;font-size:inherit}
+.links button:hover{color:var(--text)}
+
+/* cards */
+.card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px 18px 14px;margin:10px 0 4px;box-shadow:var(--shadow);scroll-margin-top:68px}
+.card h4{margin:0;font-size:16px;font-weight:650}
+.card .key{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.card .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 14px;font-size:14.5px}
+.btn:hover:not(:disabled){background:#f3f2ee}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.pri:hover:not(:disabled){background:var(--accent);filter:brightness(1.06)}
+.btn.ghost{border:0;background:none;color:var(--muted);padding:7px 8px}
+.btn.ghost:hover{color:var(--text);background:transparent}
+.btn.bad{color:var(--bad);border-color:#f0c4c4}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.detail{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px}
+.detail.open{display:block}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:5px 10px;margin:8px 0}
+.kv dt{color:var(--muted);margin:0} .kv dd{margin:0}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:#f1f0eb;color:var(--muted);margin-left:4px;white-space:nowrap}
+.tag.src{background:var(--accent-soft);color:var(--accent)}
+.tag.inf{background:var(--warn-soft);color:var(--warn)}
+.tag.rev{background:var(--bad-soft);color:var(--bad)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px}
+.b-auto{background:var(--ok-soft);color:var(--ok)}
+.b-sub{background:var(--accent-soft);color:var(--accent)}
+.b-gap{background:var(--bad-soft);color:var(--bad)}
+.b-gate{background:var(--ok-soft);color:var(--ok)}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+table.t th,table.t td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{color:var(--muted);font-weight:500}
+.scroll{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.filt{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+.filt button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:2px 10px;font-size:12px}
+.filt button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.checks{list-style:none;margin:6px 0 0;padding:0}
+.checks li{padding:3px 0;display:flex;gap:8px;align-items:flex-start}
+.checks em{font-style:normal;color:var(--ok);flex:none}
+.sid{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#f1f0eb;padding:0 5px;border-radius:5px;color:var(--accent);flex:none}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);padding:7px 10px;border-radius:0 8px 8px 0;margin:6px 0}
+.bar{height:6px;border-radius:4px;background:#f1f0eb;overflow:hidden;margin:4px 0 0}
+.bar i{display:block;height:100%;background:var(--bad)}
+.cam-mini{width:96px;border-radius:8px;overflow:hidden;background:#2a2e38;flex:none}
+.cam-mini svg{display:block;width:100%;height:auto}
+.sec{font-size:12px;color:var(--muted);font-weight:600;margin:10px 0 3px}
+textarea,select{width:100%;background:#f7f6f3;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+textarea:focus,select:focus{outline:0;border-color:var(--accent)}
+.err{color:var(--bad);font-size:13px;margin-top:4px}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.done-tag{margin-top:10px}
+.shield{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:12px;color:var(--ok);font-weight:600;letter-spacing:.01em}
+.shield b{font-size:13px;font-weight:700}
+.sec-list{list-style:none;margin:6px 0 0;padding:0}
+.sec-list li{padding:5px 0;display:flex;gap:8px;align-items:flex-start;line-height:1.55}
+.sec-list em{font-style:normal;color:var(--ok);flex:none;margin-top:1px}
+.os-allow{color:var(--ok)} .os-block{color:var(--bad);font-weight:600}
+
+/* slide-in */
+.slide{position:fixed;top:56px;right:0;bottom:0;width:440px;background:var(--surface);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.06);transform:translateX(105%);transition:transform .28s;z-index:15;display:flex;flex-direction:column}
+body.panel-open .slide{transform:none}
+.slide .sh{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);flex:none}
+.slide .sh .tab{border:0;background:transparent;padding:6px 12px;border-radius:8px;font-size:14px;color:var(--muted)}
+.slide .sh .tab.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.slide .sh .x{margin-left:auto;border:0;background:none;width:32px;height:32px;border-radius:8px;color:var(--muted);font-size:18px}
+.slide .sh .x:hover{background:#f3f2ee}
+.slide .sb{flex:1;min-height:0;position:relative}
+#map{position:absolute;inset:0;background:#eceae6}
+.tp{position:absolute;inset:0;display:none;overflow:auto}
+.tp.on{display:block}
+.legend{position:absolute;left:8px;bottom:8px;z-index:900;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:11px;color:var(--muted);line-height:1.6;opacity:.94}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.cam{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f3f2ee}
+.cam svg{display:block;width:100%;height:auto}
+.cam div{padding:6px 10px;font-size:12.5px;color:var(--muted)}
+
+/* modals / drawers */
+.mask{position:fixed;inset:0;background:rgba(16,16,14,.35);z-index:40;display:none}
+.mask.open{display:block}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:520px;max-width:92vw;max-height:86vh;overflow:auto;background:var(--surface);border-radius:16px;z-index:50;padding:22px 24px;display:none;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.modal.open{display:block}
+.modal h3{margin:0 0 4px;font-size:18px}
+.modal .sub{color:var(--muted);font-size:13.5px}
+.adv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.adv div{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;background:#f7f6f3;font-size:14px}
+.adv b{color:var(--accent)}
+.stepper{display:flex;flex-direction:column;gap:4px;margin:12px 0}
+.stp{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);padding:4px 0}
+.stp b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#f1f0eb;color:var(--muted);flex:none}
+.stp.done{color:var(--text)} .stp.done b{background:var(--ok);color:#fff}
+.stp.active{color:var(--accent);font-weight:600} .stp.active b{background:var(--accent);color:#fff}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:96vw;background:var(--surface);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.1);transform:translateX(105%);transition:.25s;z-index:50;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer .dh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer .dh h3{margin:0;font-size:16px}
+.drawer .db{flex:1;overflow:auto;padding:14px 18px}
+.ae{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin-bottom:14px;font-size:13.5px}
+.ae .no{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted)}
+.ae b{display:block}
+
+.proto{position:fixed;right:14px;bottom:10px;z-index:12;font-size:11.5px;color:var(--muted);pointer-events:none;letter-spacing:.02em}
+body.panel-open .proto{right:454px}
+
+@media (max-width:1280px){
+  body.panel-open main{padding-right:0}
+  .slide{width:min(440px,100vw)}
+  body.panel-open .proto{right:14px}
+}
+.leaflet-container{font-family:var(--font)}
+</style>
+</head>
+<body class="home">
+<header class="top">
+  <div class="brand"><i>◈</i> Physical AI</div>
+  <div class="tenant">
+    <button class="tbtn" id="tenantBtn">高雄市 ▾</button>
+    <div class="menu" id="tenantMenu"></div>
+  </div>
+  <div class="sp"></div>
+  <button class="bell" id="bellBtn" type="button">待處理 <span class="n" id="bellN">0</span></button>
+  <button class="av" id="avBtn" type="button" title="水利局 值班人員">水</button>
+</header>
+
+<main>
+  <div class="col">
+    <div class="hero" id="hero">
+      <div class="mark">◈</div>
+      <h1>今天想處理什麼？</h1>
+      <p>早安，水利局值班人員。</p>
+    </div>
+    <div class="msgs" id="msgs"><div class="msgs-in" id="msgsIn"></div></div>
+    <div class="dock">
+      <div class="chips" id="chips"></div>
+      <form class="inputrow" id="form" autocomplete="off">
+        <input id="inp" placeholder="輸入訊息，或點上面的建議…" aria-label="訊息">
+        <button class="send" type="submit" aria-label="送出">➤</button>
+      </form>
+      <div class="links">
+        <button type="button" id="resetBtn">重新開始</button>
+        <button type="button" id="auditBtn">稽核紀錄</button>
+        <button type="button" id="advLink">進階設定</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<aside class="slide" id="slide" aria-label="地圖與畫面">
+  <div class="sh">
+    <button class="tab on" data-tab="map" type="button">地圖</button>
+    <button class="tab" data-tab="cam" type="button">畫面</button>
+    <button class="x" id="slideClose" type="button" aria-label="關閉">×</button>
+  </div>
+  <div class="sb">
+    <div class="tp on" id="tp-map" style="overflow:hidden">
+      <div id="map"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="tp" id="tp-cam"></div>
+  </div>
+</aside>
+
+<div class="proto">原型示意・示範資料</div>
+
+<div class="mask" id="mask"></div>
+<div class="drawer" id="drawer">
+  <div class="dh">
+    <div>
+      <h3>稽核紀錄</h3>
+      <div class="sub" style="font-size:12.5px;color:var(--muted);margin-top:2px">只能新增，不能修改或刪除</div>
+    </div>
+    <button class="btn" id="drawerClose" type="button">關閉</button>
+  </div>
+  <div class="db" id="auditList"></div>
+</div>
+<div class="modal" id="advModal">
+  <h3>進階設定</h3>
+  <div class="sub">給 SI 與工程師使用。一般值班人員不需要進來。</div>
+  <div class="sec">開通到營運的 8 步</div>
+  <div class="stepper" id="stepper"></div>
+  <div class="sec">現有系統資料（2026-12-07 快照）</div>
+  <div class="adv">
+    <div>資源 <b>1,532</b></div><div>資源群組 <b>8</b></div>
+    <div>工具 <b>0</b></div><div>任務 <b>0</b></div>
+    <div>行動 <b>1</b></div><div>作業文件 <b>0</b></div>
+    <div>規則（playbook） <b id="advRules">0</b></div><div>租戶 <b>1 / 22</b></div>
+  </div>
+  <div class="sub">前六項取自 IoT Agent Platform；規則與租戶為本原型示意。</div>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="advClose" type="button">關閉</button></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+'use strict';
+const COUNTIES=['臺北市','新北市','桃園市','臺中市','臺南市','高雄市','基隆市','新竹市','嘉義市','新竹縣','苗栗縣','彰化縣','南投縣','雲林縣','嘉義縣','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
+const REAL={sensors:204,cctv:1299};
+const MOCK={review:{cctvDir:31,sensorOrg:6},th:30,reading:38,shadow:{events:14,suggest:6,match:5,diff:1},meter:{sensorReads:4128,cctvShots:236,infer:236,notify:1}};
+const PB='flood-playbook v0.1';
+const STEPS=['開租戶','資源接入','問題與 SOP','能力比對','編譯與簽核','試運行','營運','回饋與計量'];
+const SOP=[
+['F-1.1',1,'接收降雨預報與豪雨特報','auto','',0],
+['F-1.2',1,'讀取雨量站即時時雨量','auto','',0],
+['F-1.3',1,'讀取水位站、側溝或下水道水位','auto','',0],
+['F-1.4',1,'判定是否進入警戒（雨量或水位達門檻，門檻待水利局定義）','auto','規則判斷，門檻待定義',0],
+['F-2.1',2,'確認路面是否積水','auto','路面積水辨識',0],
+['F-2.2',2,'估算積水深度等級','sub','改用淹水感測器深度（cm）替代影像估算',0],
+['F-2.3',2,'估算積水範圍是否擴大（與 5～10 分鐘前比較）','gap','時序比對能力不足，已排入模型待辦',0],
+['F-2.4',2,'檢查是否有車輛受困或行人涉水','auto','受困車輛、行人辨識',0],
+['F-2.5',2,'檢查排水溝或抽水站是否異常','sub','改用抽水站狀態 IoT 或人工巡檢替代',0],
+['F-2.6',2,'畫面不清楚（夜間、雨滴遮鏡頭）時，綜合感測器與畫面判斷','gap','夜間、雨天判斷能力不足，已排入模型待辦',0],
+['F-3.1',3,'產生通報單（地點、深度等級、範圍趨勢、截圖、是否有人車受困）','auto','',0],
+['F-3.2',3,'通報水利單位處理（清溝、派移動式抽水機）','auto','經 1999 送出並取得案號；需人核准',1],
+['F-3.3',3,'深度達封路等級時，建議道路封閉並通報警察與交通局','sub','由人決定，系統只給建議；需人核准',1],
+['F-3.4',3,'有人車受困時，立即通報消防救援','sub','由人決定；需人核准',1],
+['F-3.5',3,'建議發布改道與避險訊息（CMS、區公所、里長）','sub','由人決定，系統只給建議；需人核准',1],
+['F-4.1',4,'持續監測直到積水退去','auto','',0],
+['F-4.2',4,'退水後檢查路面損壞（坑洞、掏空）並轉成坑洞事件','gap','坑洞辨識能力不足，已排入模型待辦',0],
+['F-4.3',4,'結案紀錄（時間軸、深度變化、行動、核准人）','auto','寫入稽核紀錄',0],
+['F-4.4',4,'彙整易淹點與反覆發生地點，供事後分析與改善','auto','LLM 彙整',0]
+].map(a=>({id:a[0],ph:a[1],act:a[2],cls:a[3],note:a[4],appr:!!a[5]}));
+const CLS={auto:['可自動','b-auto'],sub:['可替代','b-sub'],gap:['能力缺口','b-gap']};
+const CNT={auto:SOP.filter(s=>s.cls==='auto').length,sub:SOP.filter(s=>s.cls==='sub').length,gap:SOP.filter(s=>s.cls==='gap').length};
+const EVENT={name:'前鎮區・示範站 FS-023',lat:22.5965,lng:120.3095,radius:300};
+
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return (r()+r()+r()+r()-2)/2*1.4}
+const CL=[[22.675,120.295,3],[22.595,120.31,3],[22.62,120.32,3],[22.65,120.31,3],[22.627,120.357,2.5],[22.727,120.327,2],[22.565,120.35,1.6],[22.65,120.275,1.6],[22.78,120.30,1.2]];
+function gen(n,seed,spread){const r=rng(seed),tot=CL.reduce((a,c)=>a+c[2],0),out=[];
+  for(let i=0;i<n;i++){let p=r()*tot,c=CL[0];for(const k of CL){if((p-=k[2])<=0){c=k;break}}
+    out.push({lat:c[0]+gauss(r)*spread,lng:c[1]+gauss(r)*spread*1.05})}return out}
+const SENS=gen(REAL.sensors,7,.016); SENS.forEach((s,i)=>s.id=i+1);
+const CCTV=gen(REAL.cctv,11,.02); CCTV.forEach((s,i)=>s.id=i+1);
+const NEAR=[[.0008,.0004,'示範-0417'],[-.0012,.0010,'示範-0418'],[.0019,-.0015,'示範-0421']];
+const nearC=NEAR.map((o,i)=>({id:'N'+i,lat:EVENT.lat+o[0],lng:EVENT.lng+o[1],name:'CCTV '+o[2]}));
+function dist(a,b,c,d){const R=6371000,t=Math.PI/180,dl=(c-a)*t,dn=(d-b)*t,x=Math.sin(dl/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+nearC.forEach(c=>c.d=Math.round(dist(EVENT.lat,EVENT.lng,c.lat,c.lng)));
+const allC=CCTV.concat(nearC);
+const inRadius=()=>allC.filter(c=>dist(EVENT.lat,EVENT.lng,c.lat,c.lng)<=EVENT.radius).length;
+
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+function h(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const nowStr=()=>new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hash(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return (x>>>0).toString(16).padStart(8,'0')}
+const msgsIn=$('#msgsIn'),msgsBox=$('#msgs');
+function scrollDown(){requestAnimationFrame(()=>{msgsBox.scrollTop=msgsBox.scrollHeight})}
+
+let S;
+function freshState(){return{busy:false,chips:[],approvalOpen:false,decided:false,editing:false,rejecting:false,edit:{note:'清溝、派移動式抽水機',urg:'一般'},changes:[],audit:[],pend:0,signed:false,live:false,run:0,stepDone:1,stepActive:1,mapReady:false}}
+
+function buildStepper(){$('#stepper').innerHTML=STEPS.map((t,i)=>`<div class="stp" data-i="${i+1}"><b>${i+1}</b><span>${t}</span></div>`).join('')}
+function progress(done,active){S.stepDone=done;S.stepActive=active;$$('#stepper .stp').forEach(e=>{const i=+e.dataset.i;e.classList.toggle('done',i<=done);e.classList.toggle('active',i===active);$('b',e).textContent=i<=done?'✓':i})}
+function setPend(n){S.pend=n;const b=$('#bellBtn'),c=$('#bellN');c.textContent=n;b.classList.toggle('has',n>0)}
+
+$('#tenantMenu').innerHTML='<div class="hd">租戶（22 縣市）</div>'+COUNTIES.map(c=>c==='高雄市'?`<div class="it cur"><span>✓ ${c}</span><span>目前</span></div>`:`<div class="it dis" title="尚未開通"><span>${c}</span><span>尚未開通</span></div>`).join('');
+$('#tenantBtn').onclick=e=>{e.stopPropagation();$('#tenantMenu').classList.toggle('open')};
+document.addEventListener('click',()=>$('#tenantMenu').classList.remove('open'));
+
+function openMask(on){$('#mask').classList.toggle('open',on)}
+function closeAll(){$('#drawer').classList.remove('open');$('#advModal').classList.remove('open');openMask(false)}
+$('#auditBtn').onclick=()=>{$('#drawer').classList.add('open');openMask(true)};
+$('#drawerClose').onclick=closeAll;
+$('#advLink').onclick=()=>{$('#advModal').classList.add('open');openMask(true)};
+$('#avBtn').onclick=()=>{$('#advModal').classList.add('open');openMask(true)};
+$('#advClose').onclick=closeAll;
+$('#mask').onclick=closeAll;
+$('#bellBtn').onclick=()=>{
+  const el=$('#appr');
+  if(el){leaveHome();el.scrollIntoView({behavior:'smooth',block:'center'});el.animate([{boxShadow:'0 0 0 0 rgba(61,90,237,.4)'},{boxShadow:'0 0 0 6px rgba(61,90,237,.15)'},{boxShadow:'none'}],{duration:800})}
+  if(S&&S.mapReady)openPanel(true);
+};
+
+function openPanel(on){
+  document.body.classList.toggle('panel-open',!!on);
+  if(on){MapView.ensure();setTimeout(()=>MapView.refresh(),280)}
+}
+$('#slideClose').onclick=()=>openPanel(false);
+$$('.slide .tab').forEach(t=>t.onclick=()=>{
+  $$('.slide .tab').forEach(x=>x.classList.toggle('on',x===t));
+  $$('.slide .tp').forEach(p=>p.classList.toggle('on',p.id==='tp-'+t.dataset.tab));
+  if(t.dataset.tab==='map')MapView.refresh();
+});
+
+function audit(what,who,rule,decision,extra,shell){
+  const prev=S.audit.length?S.audit[S.audit.length-1].h:'00000000';
+  const e={no:S.audit.length+1,t:nowStr(),what,who,rule:rule||'—',decision,extra:extra||'',shell:shell||''};
+  e.h=hash(prev+e.t+what+who+decision+e.extra+e.shell);e.p=prev;S.audit.push(e);
+  const shellTxt=e.shell==='block'?'OpenShell：阻擋':e.shell==='allow'?'OpenShell：放行':'OpenShell：—';
+  const shellCls=e.shell==='block'?'os-block':e.shell==='allow'?'os-allow':'';
+  $('#auditList').appendChild(h(`<div class="ae" data-shell="${esc(e.shell||'none')}"><div class="no">#${String(e.no).padStart(3,'0')}　${e.t}（台北時間）</div><b>${esc(what)}</b>
+   <div>誰：${esc(who)}</div><div>規則版本：${esc(e.rule)}</div><div>決定：${esc(decision)}${e.extra?'<br>'+esc(e.extra):''}</div>
+   <div class="${shellCls}">${shellTxt}</div>
+   <div class="no">前筆雜湊 ${e.p}　本筆 ${e.h}</div></div>`));
+  const d=$('#auditList');d.scrollTop=d.scrollHeight;
+}
+
+function leaveHome(){document.body.classList.remove('home')}
+function userSay(t){leaveHome();msgsIn.appendChild(h(`<div class="m user"><div class="bd">${esc(t)}</div></div>`));scrollDown()}
+function collapseDetails(){
+  $$('.card .detail.open').forEach(d=>{
+    if(d.closest('#appr')) return;
+    d.classList.remove('open');
+    const btn=$('[data-act=detail]', d.closest('.card'));
+    if(btn && btn.textContent==='收起') btn.textContent='看詳細';
+  });
+}
+async function bot(content,opt){
+  opt=opt||{};S.busy=true;setChips([]);const run=S.run;
+  leaveHome();collapseDetails();
+  const m=h('<div class="m"><div class="ico">◈</div><div class="bd"><div class="typing"><i></i><i></i><i></i></div></div></div>');
+  msgsIn.appendChild(m);scrollDown();await sleep(opt.delay??420);
+  if(run!==S.run)return null;
+  const bd=$('.bd',m);bd.innerHTML='';
+  (Array.isArray(content)?content:[content]).forEach(c=>{
+    if(typeof c==='string') bd.appendChild(h(c.startsWith('<')?c:'<p>'+c+'</p>'));
+    else bd.appendChild(c);
+  });
+  scrollDown();S.busy=false;return m;
+}
+function setChips(list){
+  S.chips=list;const box=$('#chips');box.innerHTML='';
+  list.forEach(c=>{
+    const b=h(`<button class="chip${c.primary?' primary':''}" type="button">${esc(c.label)}</button>`);
+    b.onclick=()=>{if(S.busy)return;userSay(c.label);c.run()};
+    box.appendChild(b);
+  });
+}
+$('#form').onsubmit=e=>{
+  e.preventDefault();const v=$('#inp').value.trim();if(!v||S.busy)return;$('#inp').value='';userSay(v);
+  if(S.approvalOpen&&!S.decided){
+    bot('這一步會對外送出，請在卡片上按「核准送 1999」。打字不能代替核准。',{delay:280})
+      .then(()=>setChips(S.chips.length?S.chips:approvalChips()));
+    return;
+  }
+  const p=S.chips.find(c=>c.primary)||S.chips[0];
+  if(p) p.run();
+  else bot('這個示範已走完。可以按「重新開始」。',{delay:280});
+};
+$('#resetBtn').onclick=start;
+
+function bindDetail(card){
+  const btn=$('[data-act=detail]',card);
+  if(!btn)return;
+  btn.onclick=()=>{
+    const d=$('.detail',card);const on=!d.classList.contains('open');
+    d.classList.toggle('open',on);btn.textContent=on?'收起':'看詳細';
+    if(on) card.scrollIntoView({block:'start',behavior:'smooth'});
+    else scrollDown();
+  };
+}
+
+function resourceCard(){
+  const n=MOCK.review.cctvDir+MOCK.review.sensorOrg;
+  const c=h(`<div class="card">
+    <h4>已找到高雄的淹水資料</h4>
+    <p class="key">${REAL.sensors} 個感測器、${REAL.cctv.toLocaleString()} 支 CCTV，${n} 項待補</p>
+    <div class="detail">
+      <dl class="kv">
+        <dt>淹水感測器</dt><dd>${REAL.sensors} 個　群組「高雄淹水感測器(水利局)」${tag('src','民生公共物聯網 SensorThings API')}</dd>
+        <dt>CCTV</dt><dd>${REAL.cctv.toLocaleString()} 支　群組「高雄 CCTV(燈塔)」${tag('src','cameras.csv 匯入・RTSP 快照')}</dd>
+      </dl>
+      <div class="sec">自動帶入的欄位</div>
+      <table class="t"><tr><th>欄位</th><th>內容</th><th>怎麼來的</th></tr>
+        <tr><td>名稱</td><td>每站／每支一筆</td><td>${tag('src','資料原有')}</td></tr>
+        <tr><td>位置</td><td>緯度、經度</td><td>${tag('src','資料原有')}</td></tr>
+        <tr><td>量測內容</td><td>淹水深度（cm）</td><td>${tag('src','API 欄位')}</td></tr>
+        <tr><td>用途</td><td>淹水監測</td><td>${tag('inf','由群組名稱判斷')}</td></tr>
+        <tr><td>管理單位</td><td>水利局</td><td>${tag('inf','由群組名稱判斷')}</td></tr>
+        <tr><td>鏡頭朝向</td><td>—</td><td>${tag('rev','需人工補')}</td></tr>
+      </table>
+      <div class="sec">待人工審查</div>
+      <table class="t"><tr><th>項目</th><th>數量</th><th>原因</th></tr>
+        <tr><td>CCTV</td><td>${MOCK.review.cctvDir}</td><td>缺少鏡頭朝向</td></tr>
+        <tr><td>淹水感測器</td><td>${MOCK.review.sensorOrg}</td><td>管理單位無法由名稱判斷</td></tr>
+      </table>
+    </div>
+    <div class="btns">
+      <button class="btn pri" data-act="go" type="button">先用這些</button>
+      <button class="btn ghost" data-act="detail" type="button">看詳細</button>
+    </div>
+  </div>`);
+  bindDetail(c);
+  $('[data-act=go]',c).onclick=()=>{if(S.busy)return;userSay('先用這些');sSopAsk()};
+  return c;
+}
+function tag(k,t){return `<span class="tag ${k}">${t}</span>`}
+
+function matchCard(){
+  const c=h(`<div class="card">
+    <h4>能力比對完成</h4>
+    <p class="key">${CNT.auto} 步可自動、${CNT.sub} 步可替代、${CNT.gap} 步待補模型</p>
+    <div class="detail">
+      <div class="sub" style="color:var(--muted);font-size:13px">分類為示意，待同事用 VLM 目錄正式比對。缺口已排入模型待辦。SOP 是草稿，不是市府正式版本。</div>
+      <div class="filt"><button class="on" data-f="all" type="button">全部</button><button data-f="auto" type="button">可自動</button><button data-f="sub" type="button">可替代</button><button data-f="gap" type="button">能力缺口</button></div>
+      <div class="scroll"><table class="t"><tr><th>步驟</th><th>動作</th><th>分類</th></tr>
+      ${SOP.map(s=>`<tr data-c="${s.cls}"><td><span class="sid">${s.id}</span></td><td>${esc(s.act)}${s.note?`<div style="color:var(--muted);font-size:12.5px">${esc(s.note)}</div>`:''}</td><td><span class="badge ${CLS[s.cls][1]}">${CLS[s.cls][0]}</span></td></tr>`).join('')}
+      </table></div>
+    </div>
+    <div class="btns">
+      <button class="btn pri" data-act="go" type="button">繼續</button>
+      <button class="btn ghost" data-act="detail" type="button">看詳細</button>
+    </div>
+  </div>`);
+  bindDetail(c);
+  $('[data-act=go]',c).onclick=()=>{if(S.busy)return;userSay('繼續');sPlaybook()};
+  $$('.filt button',c).forEach(b=>b.onclick=()=>{
+    $$('.filt button',c).forEach(x=>x.classList.toggle('on',x===b));
+    $$('tbody tr[data-c]',c).forEach(r=>r.style.display=(b.dataset.f==='all'||r.dataset.c===b.dataset.f)?'':'none');
+  });
+  return c;
+}
+
+function signCard(){
+  const ap=SOP.filter(s=>s.appr);
+  const c=h(`<div class="card">
+    <h4>啟用前請簽核</h4>
+    <p class="key">${ap.length} 個動作需人工核准，對外一律經 1999</p>
+    <div class="detail">
+      <div class="sec">需人工核准</div>
+      <ul class="checks">${ap.map(s=>`<li><span class="sid">${s.id}</span><span>${esc(s.act)}</span></li>`).join('')}</ul>
+      <div class="sec">安全設定</div>
+      <ul class="checks">
+        <li><em>✓</em><span>所有對外通報、派工一律經 1999 立案</span></li>
+        <li><em>✓</em><span>號誌、資訊看板只給建議，不自動執行</span></li>
+        <li><em>✓</em><span>每次判斷與決定都寫進稽核紀錄</span></li>
+      </ul>
+      <div class="sec">尚待局處確認</div>
+      <ul class="checks">
+        <li><span>淹水警戒門檻：待局處定義（本示範暫用 ${MOCK.th} cm）</span></li>
+        <li><span>通報要走 1999，或智慧報修再進 1999</span></li>
+      </ul>
+      <div style="color:var(--muted);font-size:13px;margin-top:8px">規則版本 ${PB}　簽核人：水利局 值班人員</div>
+    </div>
+    <div class="btns">
+      <button class="btn pri" data-act="sign" type="button">簽核並啟用試運行</button>
+      <button class="btn ghost" data-act="detail" type="button">看詳細</button>
+    </div>
+  </div>`);
+  bindDetail(c);
+  $('[data-act=sign]',c).onclick=()=>{if(S.busy||S.signed)return;userSay('簽核並啟用試運行');doSign()};
+  return c;
+}
+
+function shadowCard(){
+  const m=MOCK.shadow;
+  const c=h(`<div class="card">
+    <h4>試運行：只建議、不動作</h4>
+    <p class="key">重播 ${m.events} 件，建議通報 ${m.suggest} 件，${m.match} 件與人工一致</p>
+    <div class="detail">
+      <p style="margin:0;color:var(--muted)">用過去資料重播，看 playbook 會怎麼做。有 ${m.diff} 件與人工處理不同，已列入待看清單。以上為示意數字。</p>
+    </div>
+    <div class="btns">
+      <button class="btn pri" data-act="go" type="button">核准上線</button>
+      <button class="btn ghost" data-act="detail" type="button">看詳細</button>
+    </div>
+  </div>`);
+  bindDetail(c);
+  $('[data-act=go]',c).onclick=()=>{if(S.busy||S.live)return;userSay('核准上線');doLive()};
+  return c;
+}
+
+function approvalChips(){return[
+  {label:'核准送 1999',primary:true,run:()=>approve()},
+  {label:'看詳細',run:()=>expandAppr()}
+]}
+function expandAppr(){
+  const c=$('#appr'); if(!c)return;
+  const d=$('.detail',c); const btn=$('[data-act=detail]',c);
+  d.classList.add('open'); if(btn) btn.textContent='收起';
+  c.scrollIntoView({behavior:'smooth',block:'center'});
+  setChips([
+    {label:'核准送 1999',primary:true,run:()=>approve()},
+    {label:'我要先修改內容',run:()=>startEdit()},
+    {label:'不通報（需填理由）',run:()=>startReject()}
+  ]);
+}
+
+function approvalCard(){
+  const c=h(`<div class="card" id="appr">
+    <h4>建議通報 1999</h4>
+    <p class="key">前鎮區水位 ${MOCK.reading} cm，建議通報水利單位</p>
+    <div class="shield"><b>🛡</b> 已通過安全檢查</div>
+    <div class="detail">
+      <div class="sec">安全檢查</div>
+      <ul class="sec-list">
+        <li><em>✓</em><span><b>OpenShell</b>：讀取 FS-023、CCTV → 放行；<br>寫入 1999 → 只允許經 1999 連接器，待人工核准</span></li>
+        <li><em>✓</em><span><b>規則把關</b>：對外通報需人工核准（${PB}）</span></li>
+      </ul>
+      <dl class="kv">
+        <dt>感測器</dt><dd>${EVENT.name}　<b>${MOCK.reading} cm</b><div style="color:var(--muted);font-size:12.5px">門檻待局處定義（本示範暫設 ${MOCK.th} cm）</div>
+          <div class="bar"><i style="width:${Math.min(100,MOCK.reading/60*100)}%"></i></div></dd>
+        <dt>CCTV</dt><dd>${nearC[0].name}・距離約 ${nearC[0].d} m
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><div class="cam-mini">${camSvg()}</div><span style="color:var(--muted);font-size:12.5px">示意畫面，非實際影像</span></div></dd>
+        <dt>SOP</dt><dd><div class="cite"><span class="sid">F-3.2</span> 通報水利單位處理（清溝、派移動式抽水機）<div style="color:var(--muted);font-size:12.5px;margin-top:2px">需人核准・經 1999 送出並取得案號</div></div></dd>
+      </dl>
+      <div class="sec">已完成的檢查</div>
+      <ul class="checks">
+        <li><em>✓</em><span class="sid">F-1.3</span><span>讀取水位站：目前 ${MOCK.reading} cm</span></li>
+        <li><em>✓</em><span class="sid">F-1.4</span><span>達警戒：門檻待局處定義（暫設 ${MOCK.th} cm）</span></li>
+        <li><em>✓</em><span class="sid">F-2.1</span><span>附近 CCTV 確認路面積水（有）</span></li>
+        <li><em>✓</em><span class="sid">F-2.2</span><span>深度以感測器替代：約半輪胎</span></li>
+        <li><em>✓</em><span class="sid">F-2.4</span><span>有無人車受困：未發現</span></li>
+        <li><em>✓</em><span class="sid">F-3.1</span><span>通報單草稿完成</span></li>
+      </ul>
+      <div class="view"><div class="sec">建議動作：建立 1999 案件（草稿）</div>
+        <dl class="kv"><dt>類別</dt><dd>道路積水</dd><dt>地點</dt><dd>高雄市前鎮區（示意座標）</dd><dt>派工備註</dt><dd data-v="note">${S.edit.note}</dd><dt>緊急度</dt><dd data-v="urg">${S.edit.urg}</dd></dl>
+      </div>
+      <div class="edit" style="display:none">
+        <div class="sec">派工備註</div><textarea rows="2" data-e="note">${S.edit.note}</textarea>
+        <div class="sec">緊急度</div><select data-e="urg"><option>一般</option><option>加急</option></select>
+      </div>
+      <div class="rej" style="display:none">
+        <div class="sec">不通報的理由（必填）</div>
+        <textarea rows="2" data-e="why" placeholder="例如：已有人在現場處理"></textarea>
+        <div class="err" style="display:none">請先填寫理由</div>
+      </div>
+      <div class="btns more" style="margin-top:10px">
+        <button class="btn" data-b="ed" type="button">修改</button>
+        <button class="btn bad" data-b="no" type="button">不通報（需填理由）</button>
+      </div>
+      <div class="btns conf" style="display:none;margin-top:10px">
+        <button class="btn bad" data-b="nc" type="button">確認不通報</button>
+        <button class="btn" data-b="back" type="button">取消</button>
+      </div>
+    </div>
+    <div class="btns main">
+      <button class="btn pri" data-b="ok" type="button">核准送 1999</button>
+      <button class="btn ghost" data-act="detail" type="button">看詳細</button>
+    </div>
+  </div>`);
+  bindDetail(c);
+  $('[data-b=ok]',c).onclick=()=>{if(S.busy||S.decided)return;userSay('核准送 1999');approve()};
+  $('[data-b=ed]',c).onclick=()=>{if(S.busy||S.decided)return;userSay('我要先修改內容');startEdit()};
+  $('[data-b=no]',c).onclick=()=>{if(S.busy||S.decided)return;userSay('不通報（需填理由）');startReject()};
+  $('[data-b=nc]',c).onclick=()=>rejectConfirm();
+  $('[data-b=back]',c).onclick=()=>{S.rejecting=false;$('.rej',c).style.display='none';$('.conf',c).style.display='none';$('.more',c).style.display='flex'};
+  return c;
+}
+
+function camSvg(){return `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4150"/><stop offset="1" stop-color="#252a35"/></linearGradient></defs><rect width="320" height="180" fill="url(#g)"/><g fill="none" stroke="#9aa3b5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"><rect x="124" y="66" width="62" height="42" rx="8"/><circle cx="155" cy="87" r="12"/><path d="M186 80l22-10v34l-22-10z"/></g><text x="160" y="140" text-anchor="middle" font-size="13" fill="#c5ccda" font-family="sans-serif">示意畫面・非實際影像</text></svg>`}
+function renderCam(){
+  const tp=$('#tp-cam');
+  if(!S||!S.mapReady){tp.innerHTML='<div style="padding:32px 16px;text-align:center;color:var(--muted);font-size:14px">事件發生時，這裡會帶出附近的攝影機畫面。<br>畫面以圖示代替，不使用真實影像。</div>';return}
+  tp.innerHTML='<div class="cams">'+nearC.map(c=>`<div class="cam">${camSvg()}<div>${c.name}・距觸發站約 ${c.d} m</div></div>`).join('')+`<div class="cam"><div style="padding:28px 10px;text-align:center">半徑 ${EVENT.radius} m 內共 ${inRadius()} 支 CCTV<br>已顯示最近 3 支</div></div></div>`;
+}
+
+const MapView=(function(){
+  let mode='none',lm,grp,ev=false,svg,W=600,H=400,tileErr=0,inited=false;
+  const bOv={s:22.535,n:22.705,w:120.17,e:120.45};
+  function ensure(){if(inited)return;inited=true;init()}
+  function init(){const el=$('#map');
+    if(window.L){try{
+      lm=L.map(el,{preferCanvas:true,zoomControl:false}).setView([22.627,120.31],11);
+      const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(lm);
+      tl.on('tileerror',()=>{if(++tileErr===3)$('#legend').insertAdjacentHTML('beforeend','<br>底圖載入失敗，點位仍可使用')});
+      grp=L.layerGroup().addTo(lm);mode='leaflet';draw();return;
+    }catch(e){console.warn('leaflet failed',e)}}
+    mode='svg';el.innerHTML='';svg=h('<div style="position:absolute;inset:0"></div>');el.appendChild(svg);draw();
+  }
+  function legend(){$('#legend').innerHTML=`<i style="background:#2f7de1"></i>淹水感測器 ${REAL.sensors}　<i style="background:#8a8f98"></i>CCTV ${REAL.cctv}`+(ev?`<br><i style="background:#e0453a"></i>觸發站　<i style="background:#f08a1c"></i>半徑內 CCTV`:'')+`<br>點位為示意位置`}
+  function draw(){legend();if(mode==='leaflet')drawL();else if(mode==='svg')drawS()}
+  function drawL(){grp.clearLayers();
+    SENS.forEach(s=>L.circleMarker([s.lat,s.lng],{radius:3,color:'#2f7de1',weight:1,fillOpacity:.7,interactive:false}).addTo(grp));
+    allC.forEach(c=>{const hi=ev&&dist(EVENT.lat,EVENT.lng,c.lat,c.lng)<=EVENT.radius;if(hi)return;L.circleMarker([c.lat,c.lng],{radius:2.2,color:'#8a8f98',weight:1,fillOpacity:.6,interactive:false}).addTo(grp)});
+    if(ev){L.circle([EVENT.lat,EVENT.lng],{radius:EVENT.radius,color:'#e0453a',weight:2,fillColor:'#e0453a',fillOpacity:.08}).addTo(grp);
+      allC.filter(c=>dist(EVENT.lat,EVENT.lng,c.lat,c.lng)<=EVENT.radius).forEach(c=>L.circleMarker([c.lat,c.lng],{radius:6,color:'#f08a1c',weight:2,fillColor:'#f08a1c',fillOpacity:.9}).bindTooltip(c.name||'CCTV').addTo(grp));
+      L.circleMarker([EVENT.lat,EVENT.lng],{radius:10,color:'#fff',weight:2,fillColor:'#e0453a',fillOpacity:1}).bindTooltip(EVENT.name+'：'+MOCK.reading+' cm',{permanent:true,direction:'top',offset:[0,-8]}).addTo(grp)}
+    if(ev)lm.setView([EVENT.lat,EVENT.lng],16);else lm.setView([22.627,120.31],11);
+  }
+  function bnd(){if(!ev)return bOv;const ds=.0085,dl=ds*1.5*1.08;return{s:EVENT.lat-ds,n:EVENT.lat+ds,w:EVENT.lng-dl,e:EVENT.lng+dl}}
+  function drawS(){const b=bnd(),px=(lat,lng)=>[(lng-b.w)/(b.e-b.w)*W,(1-(lat-b.s)/(b.n-b.s))*H];
+    let o=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;background:#eceae6"><rect width="${W}" height="${H}" fill="#eceae6"/>`;
+    for(let i=1;i<10;i++){o+=`<line x1="${i*W/10}" y1="0" x2="${i*W/10}" y2="${H}" stroke="#ddd9d2"/><line x1="0" y1="${i*H/10}" x2="${W}" y2="${i*H/10}" stroke="#ddd9d2"/>`}
+    const lab=[['左營',22.675,120.295],['前鎮',22.595,120.31],['苓雅',22.62,120.32],['三民',22.65,120.31],['鳳山',22.627,120.357],['楠梓',22.727,120.327],['鼓山',22.65,120.275],['小港',22.565,120.35]];
+    if(!ev)lab.forEach(l=>{const[x,y]=px(l[1],l[2]);if(x>0&&x<W&&y>0&&y<H)o+=`<text x="${x}" y="${y}" fill="#8a877e" font-size="13" opacity=".7" text-anchor="middle">${l[0]}</text>`});
+    SENS.forEach(s=>{const[x,y]=px(s.lat,s.lng);if(x>0&&x<W&&y>0&&y<H)o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="#2f7de1" opacity=".75"/>`});
+    allC.forEach(c=>{const[x,y]=px(c.lat,c.lng);if(x<0||x>W||y<0||y>H)return;const hi=ev&&dist(EVENT.lat,EVENT.lng,c.lat,c.lng)<=EVENT.radius;
+      o+=hi?`<circle cx="${x}" cy="${y}" r="7" fill="#f08a1c" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="#8a8f98" opacity=".6"/>`});
+    if(ev){const[x,y]=px(EVENT.lat,EVENT.lng),r=EVENT.radius/(102800*(b.e-b.w))*W;
+      o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#e0453a" fill-opacity=".08" stroke="#e0453a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="10" fill="#e0453a" stroke="#fff" stroke-width="2"/>
+      <text x="${x}" y="${y-18}" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1c1a">${EVENT.name}：${MOCK.reading} cm</text>
+      <text x="${x}" y="${y+r+16}" text-anchor="middle" font-size="12" fill="#e0453a">半徑 ${EVENT.radius} m</text>`}
+    o+=`<text x="10" y="18" font-size="12" fill="#8a877e">示意底圖（離線備援，非真實地圖）</text></svg>`;svg.innerHTML=o}
+  return{ensure,refresh(){if(mode==='leaflet')setTimeout(()=>lm&&lm.invalidateSize(),40)},setEvent(v){ev=v;if(inited)draw();if(mode==='leaflet')setTimeout(()=>lm&&lm.invalidateSize(),40)},mode:()=>mode}
+})();
+window.addEventListener('resize',()=>MapView.refresh());
+
+async function start(){
+  S=freshState();S.run=(window.__run=(window.__run||0)+1);
+  msgsIn.innerHTML='';$('#auditList').innerHTML='';$('#advRules').textContent='0';
+  S.mapReady=false;MapView.setEvent(false);renderCam();
+  setPend(0);progress(1,1);setChips([]);closeAll();openPanel(false);
+  document.body.classList.add('home');
+  setChips([{label:'我想處理淹水',primary:true,run:sFlood}]);
+}
+async function sFlood(){
+  progress(1,2);
+  await bot('好。要用現有的資料，還是上傳清單？');
+  setChips([{label:'用現有的淹水感測器和 CCTV',primary:true,run:sData}]);
+}
+async function sData(){
+  await bot(['我找到這些已接好的資料。',resourceCard()]);
+  progress(2,3);
+  setChips([{label:'先用這些',primary:true,run:sSopAsk}]);
+}
+async function sSopAsk(){
+  await bot('要依你們的淹水 SOP 來做嗎？');
+  setChips([{label:'請依我們的淹水 SOP 整理',primary:true,run:sMatch}]);
+}
+async function sMatch(){
+  progress(3,4);
+  await bot(['我依 SOP 整理出 19 個步驟，並比對了現有能力。',matchCard()]);
+  progress(4,5);
+  setChips([{label:'繼續',primary:true,run:sPlaybook}]);
+}
+async function sPlaybook(){
+  await bot(['啟用前需要你簽核。',signCard()]);
+  setChips([{label:'簽核並啟用試運行',primary:true,run:doSign}]);
+}
+async function doSign(){
+  if(S.signed)return;S.signed=true;$$('[data-act=sign]').forEach(b=>b.disabled=true);
+  audit('簽核 playbook 並啟用試運行','水利局 值班人員',PB,'簽核通過',`含 ${SOP.filter(s=>s.appr).length} 個人工核准點`);
+  $('#advRules').textContent='1';progress(5,6);
+  await bot(['已進入試運行，只建議、不對外通知。',shadowCard()]);
+  setChips([{label:'核准上線',primary:true,run:doLive}]);
+}
+async function doLive(){
+  if(S.live)return;S.live=true;$$('[data-act=go]').forEach(b=>{if(b.closest('.card')&&b.textContent.includes('核准上線'))b.disabled=true});
+  audit('核准上線','水利局 值班人員',PB,'核准上線');progress(6,7);
+  await bot('已上線。有狀況時會請你核准。這個示範可以先模擬一筆警報。');
+  setChips([{label:'模擬一筆淹水警報',primary:true,run:sEvent}]);
+}
+async function sEvent(){
+  S.mapReady=true;MapView.setEvent(true);renderCam();openPanel(true);
+  await bot(`前鎮區示範站水位 ${MOCK.reading} cm。`);
+  S.approvalOpen=true;
+  const ac=approvalCard();
+  await bot(['建議先通報水利單位，請你核准。',ac],{delay:360});
+  setPend(1);
+  audit('OpenShell 阻擋直接呼叫','OpenShell 監督程式','OpenShell 政策 v0.1','阻擋','Agent 嘗試直接呼叫 webhook，未走已核准的 1999 連接器。OpenShell 阻擋並記錄。Agent 不能核准自己的申請。','block');
+  audit('規則把關檢查','系統',PB,'通過規則檢查：需人工核准','F-3.2 屬核准點，已暫停等待人工。讀取已放行。','allow');
+  setChips(approvalChips());
+}
+function startEdit(){
+  S.editing=true;const c=$('#appr');
+  $('.detail',c).classList.add('open');
+  $('[data-act=detail]',c).textContent='收起';
+  $('.edit',c).style.display='block';$('.view',c).style.display='none';
+  c.scrollIntoView({block:'nearest'});
+  bot('好，欄位已打開。改完再按核准。',{delay:260})
+    .then(()=>setChips([{label:'核准送 1999',primary:true,run:()=>approve()},{label:'不通報（需填理由）',run:startReject}]));
+}
+function startReject(){
+  S.rejecting=true;const c=$('#appr');
+  $('.detail',c).classList.add('open');
+  $('[data-act=detail]',c).textContent='收起';
+  $('.rej',c).style.display='block';$('.conf',c).style.display='flex';$('.more',c).style.display='none';
+  c.scrollIntoView({block:'nearest'});
+  bot('要不通報的話，請填理由。理由會寫進稽核紀錄。',{delay:260})
+    .then(()=>setChips([{label:'核准送 1999',primary:true,run:()=>approve()}]));
+}
+function readEdit(){
+  const c=$('#appr');S.changes=[];
+  if(S.editing){const n=$('[data-e=note]',c).value.trim()||S.edit.note,u=$('[data-e=urg]',c).value;
+    if(n!==S.edit.note)S.changes.push(['派工備註',S.edit.note,n]);if(u!==S.edit.urg)S.changes.push(['緊急度',S.edit.urg,u]);
+    return{note:n,urg:u}}
+  return{note:S.edit.note,urg:S.edit.urg};
+}
+async function approve(){
+  if(S.decided)return;S.decided=true;S.approvalOpen=false;const c=$('#appr');const v=readEdit();
+  const chg=S.changes.map(x=>`${x[0]}：「${x[1]}」→「${x[2]}」`).join('；');
+  audit('核准送 1999（建立案件草稿）','水利局 值班人員',PB,chg?'核准（含修改）':'核准',(chg||'未修改建議內容')+'；經 1999 連接器寫入','allow');
+  finishCard(c,'已核准，已建立草稿');
+  progress(7,7);
+  const caseNo='示範-1999-000123';
+  const cc=h(`<div class="card">
+    <h4>1999 案件草稿已建立</h4>
+    <p class="key">案號 ${caseNo}，尚未真正送出</p>
+    <div class="detail">
+      <dl class="kv">
+        <dt>案號</dt><dd><b>${caseNo}</b></dd>
+        <dt>類別</dt><dd>道路積水</dd>
+        <dt>地點</dt><dd>高雄市前鎮區（${EVENT.name} 附近，示意座標）</dd>
+        <dt>派工備註</dt><dd>${esc(v.note)}</dd>
+        <dt>緊急度</dt><dd>${esc(v.urg)}</dd>
+        <dt>來源</dt><dd>${PB}・F-3.2・核准人 水利局 值班人員</dd>
+      </dl>
+    </div>
+    <div class="btns">
+      <button class="btn" data-act="aud" type="button">查看稽核紀錄</button>
+      <button class="btn ghost" data-act="detail" type="button">看詳細</button>
+    </div>
+  </div>`);
+  bindDetail(cc);
+  $('[data-act=aud]',cc).onclick=()=>$('#auditBtn').click();
+  await bot(['已建立 1999 案件草稿。',cc]);
+  await feedback(true);
+}
+async function rejectConfirm(){
+  const c=$('#appr'),w=$('[data-e=why]',c).value.trim();
+  if(!w){const e=$('.err',c);e.style.display='block';e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');return}
+  if(S.decided)return;S.decided=true;S.approvalOpen=false;userSay('確認不通報');
+  audit('不通報','水利局 值班人員',PB,'不通報',`理由：${w}`);
+  finishCard(c,'已決定不通報');progress(7,7);S.why=w;
+  await bot('好，這次不通報，理由已記入稽核紀錄。');
+  await feedback(false);
+}
+function finishCard(c,txt){
+  c.classList.add('done');
+  const d=$('.detail',c); if(d) d.classList.remove('open');
+  const dt=$('[data-act=detail]',c); if(dt) dt.style.display='none';
+  $$('.btns.main,.btns.more,.btns.conf',c).forEach(el=>el.style.display='none');
+  $$('textarea,select',c).forEach(x=>x.disabled=true);
+  $$('.err',c).forEach(e=>e.style.display='none');
+  if(!$('.done-tag',c)) c.insertAdjacentHTML('beforeend',`<div class="done-tag"><span class="badge b-auto">✓ ${txt}</span></div>`);
+  setPend(0);
+}
+async function feedback(sent){
+  progress(7,8);
+  let cand;
+  if(!sent) cand=`操作員選擇不通報，理由：「${esc(S.why)}」。這會成為校準 ${PB} 的一筆反例。`;
+  else if(S.changes.length) cand=`F-3.2 的「${esc(S.changes[0][0])}」，由「${esc(S.changes[0][1])}」改為「${esc(S.changes[0][2])}」。候選規則需經審查才會生效。`;
+  else cand=`這次核准沒有修改建議內容，記為一筆正向範例。`;
+  const m=MOCK.meter;
+  const fc=h(`<div class="card">
+    <h4>你的決定已保存</h4>
+    <p class="key">${sent&&S.changes.length?'修改已存成候選規則。':'本次處理已記入回饋。'}用量已記入高雄市租戶。</p>
+    <div class="detail">
+      <div class="cite"><b>${!sent?'候選規則（待審查）':(S.changes.length?'候選規則（待審查）':'正向範例')}</b><br>${cand}</div>
+      <div class="sec">高雄市租戶・本次示範用量</div>
+      <div style="color:var(--muted)">感測器讀取 ${m.sensorReads.toLocaleString()} 次　CCTV 快照 ${m.cctvShots} 張　AI 推論 ${m.infer} 次　通知 ${m.notify} 件<br>計價單位尚待決議，這裡只顯示用量。</div>
+    </div>
+    <div class="btns">
+      <button class="btn pri" data-act="again" type="button">重新開始</button>
+      <button class="btn ghost" data-act="detail" type="button">看詳細</button>
+    </div>
+  </div>`);
+  bindDetail(fc);
+  $('[data-act=again]',fc).onclick=start;
+  await bot([sent&&S.changes.length?'你的修改已存成候選規則。本次用量已記入高雄市租戶。':'本次處理已記入回饋，用量已記入高雄市租戶。',fc]);
+  progress(8,0);
+  setChips([{label:'重新開始',primary:true,run:start}]);
+}
+
+buildStepper();
+start();
+window.__proto={mapMode:()=>MapView.mode(),S:()=>S,openPanel,ensureMap:()=>MapView.ensure()};
+})();
+</script>
+</body>
+</html>
