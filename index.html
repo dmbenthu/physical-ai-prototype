@@ -129,8 +129,12 @@ table.t th{color:var(--muted);font-weight:500}
 .cam-mini{width:96px;border-radius:8px;overflow:hidden;background:#2a2e38;flex:none}
 .cam-mini svg{display:block;width:100%;height:auto}
 .sec{font-size:12px;color:var(--muted);font-weight:600;margin:10px 0 3px}
-textarea,select{width:100%;background:#f7f6f3;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
-textarea:focus,select:focus{outline:0;border-color:var(--accent)}
+textarea,select,input[type=number]{width:100%;background:#f7f6f3;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+textarea:focus,select:focus,input:focus{outline:0;border-color:var(--accent)}
+.field{margin-top:12px}
+.field label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.th-in{width:72px;margin:0 6px;display:inline-block;vertical-align:middle}
+.b-man{background:#f1f0eb;color:var(--muted)}
 .err{color:var(--bad);font-size:13px;margin-top:4px}
 .shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -262,7 +266,7 @@ body.panel-open .proto{right:454px}
 <div class="modal" id="advModal">
   <h3>進階設定</h3>
   <div class="sub">給 SI 與工程師使用。一般值班人員不需要進來。</div>
-  <div class="sec">開通到營運的 8 步</div>
+  <div class="sec">開通到營運的 7 步</div>
   <div class="stepper" id="stepper"></div>
   <div class="sec">現有系統資料（2026-12-07 快照）</div>
   <div class="adv">
@@ -281,31 +285,31 @@ body.panel-open .proto{right:454px}
 'use strict';
 const COUNTIES=['臺北市','新北市','桃園市','臺中市','臺南市','高雄市','基隆市','新竹市','嘉義市','新竹縣','苗栗縣','彰化縣','南投縣','雲林縣','嘉義縣','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
 const REAL={sensors:204,cctv:1299};
-const MOCK={review:{cctvDir:31,sensorOrg:6},th:30,reading:38,shadow:{events:14,suggest:6,match:5,diff:1},meter:{sensorReads:4128,cctvShots:236,infer:236,notify:1}};
+const MOCK={review:{cctvDir:31,sensorOrg:6},th:30,reading:38,meter:{sensorReads:4128,cctvShots:236,infer:236,notify:1}};
 const PB='flood-playbook v0.1';
-const STEPS=['開租戶','資源接入','問題與 SOP','能力比對','編譯與簽核','試運行','營運','回饋與計量'];
+const STEPS=['開租戶','資源接入','問題與 SOP','能力比對','編譯與簽核','營運','回饋與計量'];
 const SOP=[
 ['F-1.1',1,'接收降雨預報與豪雨特報','auto','',0],
 ['F-1.2',1,'讀取雨量站即時時雨量','auto','',0],
 ['F-1.3',1,'讀取水位站、側溝或下水道水位','auto','',0],
-['F-1.4',1,'判定是否進入警戒（雨量或水位達門檻，門檻待水利局定義）','auto','規則判斷，門檻待定義',0],
+['F-1.4',1,'判定是否進入警戒（雨量或水位達門檻）','auto','規則判斷，門檻 30 cm（預設值，可調整）',0],
 ['F-2.1',2,'確認路面是否積水','auto','路面積水辨識',0],
 ['F-2.2',2,'估算積水深度等級','sub','改用淹水感測器深度（cm）替代影像估算',0],
-['F-2.3',2,'估算積水範圍是否擴大（與 5～10 分鐘前比較）','gap','時序比對能力不足，已排入模型待辦',0],
+['F-2.3',2,'估算積水範圍是否擴大（與 5～10 分鐘前比較）','gap','暫由人工處理；我們會再補機制',0],
 ['F-2.4',2,'檢查是否有車輛受困或行人涉水','auto','受困車輛、行人辨識',0],
 ['F-2.5',2,'檢查排水溝或抽水站是否異常','sub','改用抽水站狀態 IoT 或人工巡檢替代',0],
-['F-2.6',2,'畫面不清楚（夜間、雨滴遮鏡頭）時，綜合感測器與畫面判斷','gap','夜間、雨天判斷能力不足，已排入模型待辦',0],
+['F-2.6',2,'畫面不清楚（夜間、雨滴遮鏡頭）時，綜合感測器與畫面判斷','gap','暫由人工處理；我們會再補機制',0],
 ['F-3.1',3,'產生通報單（地點、深度等級、範圍趨勢、截圖、是否有人車受困）','auto','',0],
 ['F-3.2',3,'通報水利單位處理（清溝、派移動式抽水機）','auto','經 1999 送出並取得案號；需人核准',1],
 ['F-3.3',3,'深度達封路等級時，建議道路封閉並通報警察與交通局','sub','由人決定，系統只給建議；需人核准',1],
 ['F-3.4',3,'有人車受困時，立即通報消防救援','sub','由人決定；需人核准',1],
 ['F-3.5',3,'建議發布改道與避險訊息（CMS、區公所、里長）','sub','由人決定，系統只給建議；需人核准',1],
 ['F-4.1',4,'持續監測直到積水退去','auto','',0],
-['F-4.2',4,'退水後檢查路面損壞（坑洞、掏空）並轉成坑洞事件','gap','坑洞辨識能力不足，已排入模型待辦',0],
+['F-4.2',4,'退水後檢查路面損壞（坑洞、掏空）並轉成坑洞事件','gap','暫由人工處理；我們會再補機制',0],
 ['F-4.3',4,'結案紀錄（時間軸、深度變化、行動、核准人）','auto','寫入稽核紀錄',0],
 ['F-4.4',4,'彙整易淹點與反覆發生地點，供事後分析與改善','auto','LLM 彙整',0]
 ].map(a=>({id:a[0],ph:a[1],act:a[2],cls:a[3],note:a[4],appr:!!a[5]}));
-const CLS={auto:['可自動','b-auto'],sub:['可替代','b-sub'],gap:['能力缺口','b-gap']};
+const CLS={auto:['可自動','b-auto'],sub:['可替代','b-sub'],gap:['暫由人工處理','b-man']};
 const CNT={auto:SOP.filter(s=>s.cls==='auto').length,sub:SOP.filter(s=>s.cls==='sub').length,gap:SOP.filter(s=>s.cls==='gap').length};
 const EVENT={name:'前鎮區・示範站 FS-023',lat:22.5965,lng:120.3095,radius:300};
 
@@ -335,7 +339,7 @@ const msgsIn=$('#msgsIn'),msgsBox=$('#msgs');
 function scrollDown(){requestAnimationFrame(()=>{msgsBox.scrollTop=msgsBox.scrollHeight})}
 
 let S;
-function freshState(){return{busy:false,chips:[],approvalOpen:false,decided:false,editing:false,rejecting:false,edit:{note:'清溝、派移動式抽水機',urg:'一般'},changes:[],audit:[],pend:0,signed:false,live:false,run:0,stepDone:1,stepActive:1,mapReady:false}}
+function freshState(){return{busy:false,chips:[],approvalOpen:false,decided:false,editing:false,rejecting:false,edit:{note:'清溝、派移動式抽水機',urg:'一般'},changes:[],audit:[],pend:0,signed:false,live:false,run:0,stepDone:1,stepActive:1,mapReady:false,approver:'水利局 值班人員',th:MOCK.th}}
 
 function buildStepper(){$('#stepper').innerHTML=STEPS.map((t,i)=>`<div class="stp" data-i="${i+1}"><b>${i+1}</b><span>${t}</span></div>`).join('')}
 function progress(done,active){S.stepDone=done;S.stepActive=active;$$('#stepper .stp').forEach(e=>{const i=+e.dataset.i;e.classList.toggle('done',i<=done);e.classList.toggle('active',i===active);$('b',e).textContent=i<=done?'✓':i})}
@@ -477,10 +481,10 @@ function tag(k,t){return `<span class="tag ${k}">${t}</span>`}
 function matchCard(){
   const c=h(`<div class="card">
     <h4>能力比對完成</h4>
-    <p class="key">${CNT.auto} 步可自動、${CNT.sub} 步可替代、${CNT.gap} 步待補模型</p>
+    <p class="key">${CNT.auto} 步可自動、${CNT.sub} 步可替代、${CNT.gap} 步暫由人工處理</p>
     <div class="detail">
-      <div class="sub" style="color:var(--muted);font-size:13px">分類為示意，待同事用 VLM 目錄正式比對。缺口已排入模型待辦。SOP 是草稿，不是市府正式版本。</div>
-      <div class="filt"><button class="on" data-f="all" type="button">全部</button><button data-f="auto" type="button">可自動</button><button data-f="sub" type="button">可替代</button><button data-f="gap" type="button">能力缺口</button></div>
+      <div class="sub" style="color:var(--muted);font-size:13px">分類為示意，待同事用 VLM 目錄正式比對。能力不足的步驟暫由人工處理，我們會再補機制，不必現在決定。SOP 是草稿，不是市府正式版本。</div>
+      <div class="filt"><button class="on" data-f="all" type="button">全部</button><button data-f="auto" type="button">可自動</button><button data-f="sub" type="button">可替代</button><button data-f="gap" type="button">暫由人工處理</button></div>
       <div class="scroll"><table class="t"><tr><th>步驟</th><th>動作</th><th>分類</th></tr>
       ${SOP.map(s=>`<tr data-c="${s.cls}"><td><span class="sid">${s.id}</span></td><td>${esc(s.act)}${s.note?`<div style="color:var(--muted);font-size:12.5px">${esc(s.note)}</div>`:''}</td><td><span class="badge ${CLS[s.cls][1]}">${CLS[s.cls][0]}</span></td></tr>`).join('')}
       </table></div>
@@ -502,8 +506,16 @@ function matchCard(){
 function signCard(){
   const ap=SOP.filter(s=>s.appr);
   const c=h(`<div class="card">
-    <h4>啟用前請簽核</h4>
+    <h4>上線前請簽核</h4>
     <p class="key">${ap.length} 個動作需人工核准，對外一律經 1999</p>
+    <div class="field">
+      <label>核准人（請確認）</label>
+      <select data-e="approver">
+        <option selected>水利局 值班人員</option>
+        <option>水利局 科長</option>
+        <option>災害應變中心 值班官</option>
+      </select>
+    </div>
     <div class="detail">
       <div class="sec">需人工核准</div>
       <ul class="checks">${ap.map(s=>`<li><span class="sid">${s.id}</span><span>${esc(s.act)}</span></li>`).join('')}</ul>
@@ -513,38 +525,20 @@ function signCard(){
         <li><em>✓</em><span>號誌、資訊看板只給建議，不自動執行</span></li>
         <li><em>✓</em><span>每次判斷與決定都寫進稽核紀錄</span></li>
       </ul>
-      <div class="sec">尚待局處確認</div>
+      <div class="sec">門檻（預設值，可調整）</div>
       <ul class="checks">
-        <li><span>淹水警戒門檻：待局處定義（本示範暫用 ${MOCK.th} cm）</span></li>
-        <li><span>通報要走 1999，或智慧報修再進 1999</span></li>
+        <li><span>淹水警戒<input class="th-in" type="number" data-e="th" value="${MOCK.th}" min="1" step="1">cm</span></li>
       </ul>
-      <div style="color:var(--muted);font-size:13px;margin-top:8px">規則版本 ${PB}　簽核人：水利局 值班人員</div>
+      <p style="margin:10px 0 0;color:var(--muted);font-size:13px">上線初期：全部人工核准；累積足夠正確紀錄後，低風險動作可改為自動</p>
+      <div style="color:var(--muted);font-size:13px;margin-top:8px">規則版本 ${PB}</div>
     </div>
     <div class="btns">
-      <button class="btn pri" data-act="sign" type="button">簽核並啟用試運行</button>
+      <button class="btn pri" data-act="sign" type="button">簽核並上線</button>
       <button class="btn ghost" data-act="detail" type="button">看詳細</button>
     </div>
   </div>`);
   bindDetail(c);
-  $('[data-act=sign]',c).onclick=()=>{if(S.busy||S.signed)return;userSay('簽核並啟用試運行');doSign()};
-  return c;
-}
-
-function shadowCard(){
-  const m=MOCK.shadow;
-  const c=h(`<div class="card">
-    <h4>試運行：只建議、不動作</h4>
-    <p class="key">重播 ${m.events} 件，建議通報 ${m.suggest} 件，${m.match} 件與人工一致</p>
-    <div class="detail">
-      <p style="margin:0;color:var(--muted)">用過去資料重播，看 playbook 會怎麼做。有 ${m.diff} 件與人工處理不同，已列入待看清單。以上為示意數字。</p>
-    </div>
-    <div class="btns">
-      <button class="btn pri" data-act="go" type="button">核准上線</button>
-      <button class="btn ghost" data-act="detail" type="button">看詳細</button>
-    </div>
-  </div>`);
-  bindDetail(c);
-  $('[data-act=go]',c).onclick=()=>{if(S.busy||S.live)return;userSay('核准上線');doLive()};
+  $('[data-act=sign]',c).onclick=()=>{if(S.busy||S.signed)return;userSay('簽核並上線');doSign()};
   return c;
 }
 
@@ -576,7 +570,7 @@ function approvalCard(){
         <li><em>✓</em><span><b>規則把關</b>：對外通報需人工核准（${PB}）</span></li>
       </ul>
       <dl class="kv">
-        <dt>感測器</dt><dd>${EVENT.name}　<b>${MOCK.reading} cm</b><div style="color:var(--muted);font-size:12.5px">門檻待局處定義（本示範暫設 ${MOCK.th} cm）</div>
+        <dt>感測器</dt><dd>${EVENT.name}　<b>${MOCK.reading} cm</b><div style="color:var(--muted);font-size:12.5px">門檻 ${S.th} cm（預設值，可調整）</div>
           <div class="bar"><i style="width:${Math.min(100,MOCK.reading/60*100)}%"></i></div></dd>
         <dt>CCTV</dt><dd>${nearC[0].name}・距離約 ${nearC[0].d} m
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><div class="cam-mini">${camSvg()}</div><span style="color:var(--muted);font-size:12.5px">示意畫面，非實際影像</span></div></dd>
@@ -585,7 +579,7 @@ function approvalCard(){
       <div class="sec">已完成的檢查</div>
       <ul class="checks">
         <li><em>✓</em><span class="sid">F-1.3</span><span>讀取水位站：目前 ${MOCK.reading} cm</span></li>
-        <li><em>✓</em><span class="sid">F-1.4</span><span>達警戒：門檻待局處定義（暫設 ${MOCK.th} cm）</span></li>
+        <li><em>✓</em><span class="sid">F-1.4</span><span>達警戒：門檻 ${S.th} cm（預設值，可調整）</span></li>
         <li><em>✓</em><span class="sid">F-2.1</span><span>附近 CCTV 確認路面積水（有）</span></li>
         <li><em>✓</em><span class="sid">F-2.2</span><span>深度以感測器替代：約半輪胎</span></li>
         <li><em>✓</em><span class="sid">F-2.4</span><span>有無人車受困：未發現</span></li>
@@ -703,20 +697,23 @@ async function sMatch(){
   setChips([{label:'繼續',primary:true,run:sPlaybook}]);
 }
 async function sPlaybook(){
-  await bot(['啟用前需要你簽核。',signCard()]);
-  setChips([{label:'簽核並啟用試運行',primary:true,run:doSign}]);
+  await bot(['上線前請確認核准人，並簽核。',signCard()]);
+  setChips([{label:'簽核並上線',primary:true,run:doSign}]);
 }
 async function doSign(){
-  if(S.signed)return;S.signed=true;$$('[data-act=sign]').forEach(b=>b.disabled=true);
-  audit('簽核 playbook 並啟用試運行','水利局 值班人員',PB,'簽核通過',`含 ${SOP.filter(s=>s.appr).length} 個人工核准點`);
+  if(S.signed)return;
+  const card=$$('[data-act=sign]').map(b=>b.closest('.card')).find(Boolean);
+  if(card){
+    const ap=$('[data-e=approver]',card),th=$('[data-e=th]',card);
+    if(ap&&ap.value.trim())S.approver=ap.value.trim();
+    if(th){const n=+th.value;if(n>0)S.th=n}
+  }
+  S.signed=true;S.live=true;
+  $$('[data-act=sign]').forEach(b=>b.disabled=true);
+  if(card)$$('select,input',card).forEach(x=>x.disabled=true);
+  audit('簽核 playbook 並上線',S.approver,PB,'簽核通過',`核准人 ${S.approver}；含 ${SOP.filter(s=>s.appr).length} 個人工核准點；上線初期全部人工核准`);
   $('#advRules').textContent='1';progress(5,6);
-  await bot(['已進入試運行，只建議、不對外通知。',shadowCard()]);
-  setChips([{label:'核准上線',primary:true,run:doLive}]);
-}
-async function doLive(){
-  if(S.live)return;S.live=true;$$('[data-act=go]').forEach(b=>{if(b.closest('.card')&&b.textContent.includes('核准上線'))b.disabled=true});
-  audit('核准上線','水利局 值班人員',PB,'核准上線');progress(6,7);
-  await bot('已上線。有狀況時會請你核准。這個示範可以先模擬一筆警報。');
+  await bot('已上線。初期每個對外動作都會先請你核准。');
   setChips([{label:'模擬一筆淹水警報',primary:true,run:sEvent}]);
 }
 async function sEvent(){
@@ -758,9 +755,9 @@ function readEdit(){
 async function approve(){
   if(S.decided)return;S.decided=true;S.approvalOpen=false;const c=$('#appr');const v=readEdit();
   const chg=S.changes.map(x=>`${x[0]}：「${x[1]}」→「${x[2]}」`).join('；');
-  audit('核准送 1999（建立案件草稿）','水利局 值班人員',PB,chg?'核准（含修改）':'核准',(chg||'未修改建議內容')+'；經 1999 連接器寫入','allow');
+  audit('核准送 1999（建立案件草稿）',S.approver,PB,chg?'核准（含修改）':'核准',(chg||'未修改建議內容')+'；經 1999 連接器寫入','allow');
   finishCard(c,'已核准，已建立草稿');
-  progress(7,7);
+  progress(6,7);
   const caseNo='示範-1999-000123';
   const cc=h(`<div class="card">
     <h4>1999 案件草稿已建立</h4>
@@ -772,7 +769,7 @@ async function approve(){
         <dt>地點</dt><dd>高雄市前鎮區（${EVENT.name} 附近，示意座標）</dd>
         <dt>派工備註</dt><dd>${esc(v.note)}</dd>
         <dt>緊急度</dt><dd>${esc(v.urg)}</dd>
-        <dt>來源</dt><dd>${PB}・F-3.2・核准人 水利局 值班人員</dd>
+        <dt>來源</dt><dd>${PB}・F-3.2・核准人 ${esc(S.approver)}</dd>
       </dl>
     </div>
     <div class="btns">
@@ -789,8 +786,8 @@ async function rejectConfirm(){
   const c=$('#appr'),w=$('[data-e=why]',c).value.trim();
   if(!w){const e=$('.err',c);e.style.display='block';e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');return}
   if(S.decided)return;S.decided=true;S.approvalOpen=false;userSay('確認不通報');
-  audit('不通報','水利局 值班人員',PB,'不通報',`理由：${w}`);
-  finishCard(c,'已決定不通報');progress(7,7);S.why=w;
+  audit('不通報',S.approver,PB,'不通報',`理由：${w}`);
+  finishCard(c,'已決定不通報');progress(6,7);S.why=w;
   await bot('好，這次不通報，理由已記入稽核紀錄。');
   await feedback(false);
 }
@@ -805,7 +802,7 @@ function finishCard(c,txt){
   setPend(0);
 }
 async function feedback(sent){
-  progress(7,8);
+  progress(6,7);
   let cand;
   if(!sent) cand=`操作員選擇不通報，理由：「${esc(S.why)}」。這會成為校準 ${PB} 的一筆反例。`;
   else if(S.changes.length) cand=`F-3.2 的「${esc(S.changes[0][0])}」，由「${esc(S.changes[0][1])}」改為「${esc(S.changes[0][2])}」。候選規則需經審查才會生效。`;
@@ -827,7 +824,7 @@ async function feedback(sent){
   bindDetail(fc);
   $('[data-act=again]',fc).onclick=start;
   await bot([sent&&S.changes.length?'你的修改已存成候選規則。本次用量已記入高雄市租戶。':'本次處理已記入回饋，用量已記入高雄市租戶。',fc]);
-  progress(8,0);
+  progress(7,0);
   setChips([{label:'重新開始',primary:true,run:start}]);
 }
 
